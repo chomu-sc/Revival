@@ -521,7 +521,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3-beta.5';
+const APP_VERSION = '1.3-beta.6';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -1103,7 +1103,8 @@ function checkHtml(pr){
     S.jumpToLast = false;
     const only = S.jumpTestament; S.jumpTestament = null;
     const last = S.readings.filter(r => pr.bookSet.has(Number(r.book)) && (!only || BOOK[r.book]?.t === only)).reduce((a, r) => (!a || Number(r.id) > Number(a.id)) ? r : a, null);
-    if(last){ S.testament = BOOK[last.book].t; S.bookId = last.book; if(!only) S.scrollToCh = last.book + '-' + last.chapter; }
+    if(last){ S.testament = BOOK[last.book].t; S.bookId = last.book; if(!only && !S.quietJump) S.scrollToCh = last.book + '-' + last.chapter; }
+    S.quietJump = false;
   }
   if(!testaments.includes(S.testament)) S.testament = testaments[0];
   const books = BOOKS.filter(b => b.t === S.testament && pr.bookSet.has(b.id));
@@ -2012,7 +2013,7 @@ const ACT = {
   askModDelete(d){ const id = Number(d.id); askConfirm('관리자 권한으로 지울까요?', '이 기도제목과 함께 기도한 기록이 모두 지워지고, 되돌릴 수 없어요.', '지우기', async () => { await API.modDelete(id); await loadGroupData(); toast('관리자 권한으로 지웠어요'); }); },
   confirmYes(){ const run = S.sheet?.run; if(!run) return; guard(async () => { try{ await run(); } finally { S.sheet = null; } }); },
   close(){ S.sheet = null; render(); },
-  bibleView(d){ if((S.bibleView === 'advent') !== (d.v === 'advent')){ S.sel.clear(); S.fixMode = false; } if(d.v === 'advent' && S.bibleView !== 'advent' && lsGet('adventIntroOff') !== String(adventInfo().y)) S.sheet = {type:'adventIntro'}; S.bibleView = d.v; render(); window.scrollTo(0,0); if(d.v === 'stats' || d.v === 'advent') loadGroupData().then(render).catch(()=>{}); },
+  bibleView(d){ S.quietJump = d.v === 'check'; if((S.bibleView === 'advent') !== (d.v === 'advent')){ S.sel.clear(); S.fixMode = false; } if(d.v === 'advent' && S.bibleView !== 'advent' && lsGet('adventIntroOff') !== String(adventInfo().y)) S.sheet = {type:'adventIntro'}; S.bibleView = d.v; render(); window.scrollTo(0,0); if(d.v === 'stats' || d.v === 'advent') loadGroupData().then(render).catch(()=>{}); },
   adventIntro(){ S.sheet = {type:'adventIntro'}; render(); },
   adventIntroOff(){ lsSet('adventIntroOff', String(adventInfo().y)); S.sheet = null; render(); toast('대림절 소개는 「대림절이란?」을 눌러 다시 볼 수 있어요'); },
   adventDoor(d){
