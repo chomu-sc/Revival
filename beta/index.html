@@ -464,6 +464,17 @@ button.server-btn{cursor:pointer}
 .adv-board .bar i{background:var(--adv-bar)}
 .adv-board .me .bar i{background:var(--adv)}
 .adv-board .me .nm,.adv-board .me .pc{color:var(--adv-ink)}
+.adv-what{display:flex;align-items:center;gap:2px;margin-top:6px;padding:4px 0;border:none;background:none;font-size:13px;font-weight:700;color:var(--adv-ink);min-height:32px}
+.scrim.center{align-items:center;padding:16px}
+.sheet.dialog{border-radius:24px;max-width:400px;padding:24px 20px 20px;max-height:88vh}
+.adv-intro{display:flex;flex-direction:column;gap:12px}
+.adv-intro .adv-candles{align-self:center;width:150px;height:90px}
+.adv-intro h2{margin:0;font-size:21px;font-weight:800;text-align:center}
+.adv-intro .lead{margin:0;font-size:15px;line-height:1.7}
+.adv-intro ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.65;color:var(--muted)}
+.adv-intro ul b,.adv-intro .lead b{color:var(--fg)}
+.adv-intro .note{background:var(--adv-tint);color:var(--adv-ink)}
+.adv-intro .note svg{color:var(--adv)}
 .adv-nudge{display:flex;align-items:center;gap:8px;width:100%;border:none;border-radius:12px;padding:10px 12px;background:var(--adv-tint);color:var(--adv-ink);font-size:13px;font-weight:700;text-align:left;min-height:44px}
 .adv-nudge span{flex:1;min-width:0}
 .adv-nudge em{font-style:normal;font-weight:500;display:inline-flex;align-items:center}
@@ -508,7 +519,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3-beta.3';
+const APP_VERSION = '1.3-beta.4';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -1304,7 +1315,7 @@ function adventHtml(){
   const week = a.candles ? `대림절 ${a.candles}주 · ${ADVENT_WEEKS[a.candles-1]}의 촛불` : `대림절 첫 주일은 ${md(a.sundays[0])}`;
   const readers = g && a.day >= 1 && a.day <= 24 ? `<div class="readers">${I.users(16)}<span>${esc(g.name)}에서 오늘 <b class="num">${S.advToday || 0}명</b>이 누가복음을 읽었어요</span></div>` : '';
   const head = `<section class="adv-head pad">
-      <div class="adv-top"><div><div class="eyebrow">대림절 챌린지 · 12. 1 – 12. 24</div><h2>성탄까지 누가복음 읽기</h2><span class="adv-week">${week}</span></div>${candlesSvg(a)}</div>
+      <div class="adv-top"><div><div class="eyebrow">대림절 챌린지 · 12. 1 – 12. 24</div><h2>성탄까지 누가복음 읽기</h2><span class="adv-week">${week}</span><button class="adv-what" data-act="adventIntro">대림절이란?${I.right(14)}</button></div>${candlesSvg(a)}</div>
       <div class="adv-prog"><span>읽은 장 <b class="num">${n} / 24</b></span><span class="abar"><i style="width:${n/24*100}%"></i></span><span class="num">${Math.floor(n/24*100)}%</span></div>
       ${card}
       ${missed.length && a.day <= 24 ? `<p class="adv-missed">지난 장 ${missed.length}장(${missed.join(', ')}장)이 남았어요 · 달력에서 눌러 함께 표시할 수 있어요</p>` : ''}
@@ -1782,10 +1793,21 @@ function sheetHtml(){
     body = `<div class="sheet-head"><h2>서버 바꾸기</h2><button class="icon-btn" data-act="close" aria-label="닫기">${I.x(22)}</button></div>
       <div class="menu">${S.groups.map(g => `<button class="menu-row" data-act="switchGroup" data-id="${g.id}" aria-pressed="${g.id===S.groupId}"><span>${esc(g.name)}<small class="hint" style="display:block">멤버 ${g.member_count}명${g.my_role==='admin' ? ' · 관리자' : (!g.my_role ? ' · 총 관리자로 보기' : '')}</small></span><span class="val" style="color:var(--accent)">${g.id===S.groupId ? I.check(20) : ''}</span></button>`).join('')}</div>
       <div class="field"><span class="label">다른 서버에 들어가기</span><form class="inline" data-form="join"><input id="join-code" type="text" class="code-input" maxlength="12" placeholder="입장 코드" aria-label="입장 코드" autocomplete="off" autocapitalize="characters"><button class="btn btn-accent" type="submit">들어가기</button></form></div>`;
+  } else if(t === 'adventIntro'){
+    const a = adventInfo();
+    body = `<div class="adv-intro">${candlesSvg({...a, candles:4, christmas:true})}
+      <h2>대림절이란?</h2>
+      <p class="lead"><b>대림절(待臨節, Advent)</b>은 성탄절 전 4주 동안 <b>예수님의 탄생</b>을 기념하며 기다리고, 다시 오실 <b>예수님의 재림</b>을 소망하며 기다리는 절기예요.</p>
+      <ul><li>‘Advent’는 라틴어 ‘Adventus’에서 왔고 <b>‘오심’</b>이라는 뜻이에요.</li>
+        <li>교회력으로는 대림절부터 새해가 시작돼요. 올해는 <b>${md(a.sundays[0])}</b>이 대림절 첫 주일이에요.</li>
+        <li>주일마다 촛불을 하나씩 켜며 <b>소망 · 평화 · 기쁨 · 사랑</b>을 묵상하고, 성탄에 가운데 촛불을 켜요.</li></ul>
+      <div class="note">${I.book(18)}<span>12월 1일부터 24일까지 하루 한 장씩 <b>누가복음 24장</b>을 읽으며 함께 성탄을 준비해요.</span></div></div>
+      <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="adventIntroOff">다시 보지 않기</button><button class="btn btn-adv btn-block" data-act="close">닫기</button></div>`;
   } else if(t === 'confirm'){
     body = `<div class="sheet-head"><h2>${S.sheet.title}</h2></div><p class="lead">${S.sheet.text}</p>
       <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="close">취소</button><button class="btn btn-danger btn-block" data-act="confirmYes" ${S.busy?'disabled':''}>${S.sheet.yes}</button></div>`;
   }
+  if(t === 'adventIntro') return `<div class="scrim center" data-act="close"><div class="sheet dialog" role="dialog" aria-modal="true" aria-label="대림절이란?" data-act="noop">${body}</div></div>`;
   return `<div class="scrim" data-act="close"><div class="sheet pad" role="dialog" aria-modal="true" data-act="noop"><span class="grabber"></span>${body}</div></div>`;
 }
 function askConfirm(title, text, yes, run){ S.sheet = {type:'confirm', title, text, yes, run}; render(); }
@@ -1988,7 +2010,9 @@ const ACT = {
   askModDelete(d){ const id = Number(d.id); askConfirm('관리자 권한으로 지울까요?', '이 기도제목과 함께 기도한 기록이 모두 지워지고, 되돌릴 수 없어요.', '지우기', async () => { await API.modDelete(id); await loadGroupData(); toast('관리자 권한으로 지웠어요'); }); },
   confirmYes(){ const run = S.sheet?.run; if(!run) return; guard(async () => { try{ await run(); } finally { S.sheet = null; } }); },
   close(){ S.sheet = null; render(); },
-  bibleView(d){ if((S.bibleView === 'advent') !== (d.v === 'advent')){ S.sel.clear(); S.fixMode = false; } S.bibleView = d.v; render(); window.scrollTo(0,0); if(d.v === 'stats' || d.v === 'advent') loadGroupData().then(render).catch(()=>{}); },
+  bibleView(d){ if((S.bibleView === 'advent') !== (d.v === 'advent')){ S.sel.clear(); S.fixMode = false; } S.bibleView = d.v; if(d.v === 'advent' && lsGet('adventIntroOff') !== String(adventInfo().y)) S.sheet = {type:'adventIntro'}; render(); window.scrollTo(0,0); if(d.v === 'stats' || d.v === 'advent') loadGroupData().then(render).catch(()=>{}); },
+  adventIntro(){ S.sheet = {type:'adventIntro'}; render(); },
+  adventIntroOff(){ lsSet('adventIntroOff', String(adventInfo().y)); S.sheet = null; render(); toast('대림절 소개는 「대림절이란?」을 눌러 다시 볼 수 있어요'); },
   adventDoor(d){
     const a = adventInfo(), c = Number(d.v), on = adventDone(a).get(c), k = LUKE + '-' + c;
     if(on){ toast(`누가복음 ${c}장 · ${md(on)}에 읽었어요`); return; }
