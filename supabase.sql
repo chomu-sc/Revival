@@ -477,6 +477,41 @@ begin
   revoke all on function public.new_group_code() from public, anon, authenticated;
 end $$;
 
+-- ─── 대림절 누가복음 읽기 (12월 1일~24일, 하루 한 장) ───
+-- 따로 기록하지 않고 성경 읽기 기록(readings)에서 그 기간의 누가복음(42) 장을 세요.
+-- 같은 서버 멤버의 별명별 읽은 장 수 (한 장이라도 읽은 사람만)
+create or replace function public.advent_board(p_group uuid, p_year integer)
+returns table (nickname text, done integer, is_me boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.can_view_group(p_group) then raise exception 'NOT_MEMBER'; end if;
+  if p_year is null or p_year < 2000 or p_year > 2100 then raise exception 'BAD_YEAR'; end if;
+  return query
+  select pr.nickname, count(distinct r.chapter)::int, pr.id = auth.uid()
+  from group_members gm
+  join profiles pr on pr.id = gm.user_id
+  join readings r on r.user_id = pr.id and r.book = 42
+   and r.read_on between make_date(p_year, 12, 1) and make_date(p_year, 12, 24)
+  where gm.group_id = p_group and pr.nickname is not null
+  group by pr.id, pr.nickname
+  order by 2 desc, 1;
+end $$;
+
+-- 오늘 누가복음을 읽은 사람 수 (누가 읽었는지는 알려주지 않아요)
+create or replace function public.advent_today_readers(p_group uuid) returns integer
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.can_view_group(p_group) then raise exception 'NOT_MEMBER'; end if;
+  return (select count(distinct r.user_id)::int
+          from readings r join group_members gm on gm.user_id = r.user_id
+          where gm.group_id = p_group and r.book = 42 and r.read_on = app_today());
+end $$;
+
+revoke all on function public.advent_board(uuid, integer) from public, anon;
+grant execute on function public.advent_board(uuid, integer) to authenticated;
+revoke all on function public.advent_today_readers(uuid) from public, anon;
+grant execute on function public.advent_today_readers(uuid) to authenticated;
+
 -- ─── 총 관리자 지정 ───
 -- SQL Editor 에서만 실행할 수 있어요. 앱에서 그 이메일로 가입한 다음, 아래 한 줄을 따로 실행하세요.
 create or replace function public.make_super_admin(p_email text) returns text
