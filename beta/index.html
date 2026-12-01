@@ -508,7 +508,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3-beta.2';
+const APP_VERSION = '1.3-beta.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -519,7 +519,7 @@ const BOOK = Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 const SCOPE_NAME = {OT:'구약', NT:'신약', ALL:'신구약'};
 const LUKE = 42;
 const ADVENT_WEEKS = ['소망','평화','기쁨','사랑'];
-const ADVENT_TITLES = ['세례 요한의 탄생 예고와 마리아의 찬가','예수님의 탄생과 목자들, 시므온과 안나','세례 요한의 외침과 예수님의 세례','광야의 시험과 나사렛 회당의 선포','베드로를 부르시고 병든 이를 고치심','안식일의 주인, 평지에서 하신 말씀','백부장의 믿음과 향유를 부은 여인','씨 뿌리는 비유와 풍랑을 잠잠하게 하심','오병이어와 베드로의 고백, 변화산','선한 사마리아인, 마르다와 마리아','주기도문과 구하라 찾으라 두드리라','어리석은 부자, 염려하지 말라','겨자씨와 누룩, 좁은 문','큰 잔치의 비유와 제자의 길','잃은 양, 잃은 드라크마, 돌아온 아들','불의한 청지기, 부자와 나사로','겨자씨만 한 믿음, 감사한 한 사람','끈질긴 과부, 바리새인과 세리','삭개오와 므나 비유, 예루살렘 입성','포도원 농부 비유와 부활 논쟁','과부의 두 렙돈과 마지막 때','마지막 만찬과 겟세마네의 기도','십자가와 낙원의 약속','부활과 엠마오로 가는 길'];
+const ADVENT_TITLES = ['예수님의 탄생 예고','예수님의 탄생','세례 요한의 사역','광야의 시험','제자들을 부르심','제자의 삶과 가르침','믿음과 긍휼','말씀과 믿음','제자의 길','이웃 사랑의 가르침','기도와 참된 복','염려보다 하나님 나라','회개와 하나님 나라','겸손과 제자의 대가','잃은 자를 찾으시는 하나님','청지기의 지혜','감사와 믿음','끈질긴 기도와 겸손','삭개오와 예루살렘','권위에 대한 질문','깨어 있으라는 말씀','최후의 만찬과 기도','십자가에 달리신 예수님','부활하신 예수님'];
 
 const ANSWERS = {O:['O','구한 대로 응답'], X:['X','허락되지 않음'], WAIT:['Wait','기다리라 하심'], HISWAY:['His Way','다른 길로 인도하심']};
 const ARCHIVED = ['O','X','WAIT','HISWAY'];
