@@ -28,6 +28,7 @@
   --bar:#9DB6EE; --target:#D2561A; --scrim:rgba(15,20,35,.45); --shadow:rgba(26,26,26,.18);
   --o-bg:#E8EDFB; --o-fg:#1E3F9E; --x-bg:#EEEFF3; --x-fg:#3F4452; --w-bg:#DFF0F5; --w-fg:#14596B; --h-bg:#FCEBDD; --h-fg:#8A3D0B;
   --day:block; --night:none; --day-op:1; --night-op:0; --hero-ink:#2A2620; --brush-ink:#22201A; --brush-accent:#B44016;
+  --adv:#6B3FA0; --on-adv:#FFFFFF; --adv-tint:#F1EAF8; --adv-ink:#55308A; --adv-bar:#C3A8E6;
   --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -37,6 +38,7 @@
   --bar:#3D5E9C; --target:#FFB08A; --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
   --o-bg:#1E2E55; --o-fg:#9CC2FF; --x-bg:#26304D; --x-fg:#C9CFDD; --w-bg:#14353F; --w-fg:#8FD3E6; --h-bg:#3A2418; --h-fg:#FFB08A;
   --day:none; --night:block; --day-op:0; --night-op:1; --hero-ink:#F3EBD2; --brush-ink:#F6F1E4; --brush-accent:#6EAAFF; color-scheme:dark;
+  --adv:#B48CE8; --on-adv:#1A1030; --adv-tint:#2C2347; --adv-ink:#D2B8F5; --adv-bar:#5E4790;
 }}
 :root[data-theme="dark"]{
   --bg:#0E1424; --surface:#18203A; --line:#26304D; --fg:#E9ECF5; --muted:#B4BBCD; --faint:#9AA3BB;
@@ -45,6 +47,7 @@
   --bar:#3D5E9C; --target:#FFB08A; --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
   --o-bg:#1E2E55; --o-fg:#9CC2FF; --x-bg:#26304D; --x-fg:#C9CFDD; --w-bg:#14353F; --w-fg:#8FD3E6; --h-bg:#3A2418; --h-fg:#FFB08A;
   --day:none; --night:block; --day-op:0; --night-op:1; --hero-ink:#F3EBD2; --brush-ink:#F6F1E4; --brush-accent:#6EAAFF; color-scheme:dark;
+  --adv:#B48CE8; --on-adv:#1A1030; --adv-tint:#2C2347; --adv-ink:#D2B8F5; --adv-bar:#5E4790;
 }
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased;word-break:keep-all;zoom:var(--ui-zoom,1)}
@@ -414,6 +417,69 @@ button.server-btn{cursor:pointer}
 .readers svg{color:var(--accent)}
 /* ─── 가로 화면 (휴대폰) ─── */
 .side,.main{display:contents}
+
+/* 대림절 누가복음 읽기 */
+.adv-head{padding-block:16px;display:flex;flex-direction:column;gap:14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.adv-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adv-top h2{margin:4px 0 2px;font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.3}
+.adv-top .eyebrow{color:var(--adv-ink)}
+.adv-week{font-size:13px;color:var(--muted)}
+.adv-candles{width:124px;height:74px;flex-shrink:0;overflow:visible}
+.adv-candles .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flame-sway 4.5s ease-in-out infinite}
+.adv-candles .fl:nth-of-type(2n){animation-delay:-1.7s}
+.adv-prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.adv-prog b{color:var(--fg)}
+.adv-prog .abar{flex:1;height:8px;border-radius:4px;background:var(--adv-tint);overflow:hidden}
+.adv-prog .abar i{display:block;height:100%;background:var(--adv);border-radius:4px}
+.adv-today{border-radius:16px;padding:14px 16px;background:var(--adv-tint);display:flex;flex-direction:column;gap:4px}
+.adv-today .eyebrow{color:var(--adv-ink)}
+.adv-today strong{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.adv-today p{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+.adv-today p b{color:var(--fg)}
+.adv-today .btn{margin-top:8px}
+.adv-ok{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:700;color:var(--adv-ink)}
+.btn-adv{background:var(--adv);color:var(--on-adv);border-color:var(--adv)}
+.adv-missed{font-size:13px;color:var(--warn);margin:0}
+.adv-main{padding-bottom:190px}
+.adv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.adv-door{aspect-ratio:1/1.12;border-radius:12px;border:1px solid var(--chip-line);background:var(--surface);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;position:relative;font-family:inherit}
+.adv-door b{font-size:17px;font-weight:800;line-height:1.1}
+.adv-door small{font-size:10.5px;color:var(--faint)}
+.adv-door .mk{position:absolute;top:3px;right:4px;display:flex}
+.adv-door.done{background:var(--adv);border-color:var(--adv);color:var(--on-adv)}
+.adv-door.done small{color:var(--on-adv);opacity:.85}
+.adv-door.today{border:2px solid var(--adv);box-shadow:0 0 0 3px var(--adv-tint)}
+.adv-door.missed{background:var(--warn-tint);border-color:transparent}
+.adv-door.missed small{color:var(--warn)}
+.adv-door.locked{background:var(--soft);border-style:dashed;color:var(--faint)}
+.adv-door.sel{background:var(--strong);border-color:var(--strong);color:var(--on-strong)}
+.adv-door.sel small{color:var(--on-strong);opacity:.8}
+.adv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.adv-legend span{display:inline-flex;align-items:center;gap:6px}
+.adv-legend i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--chip-line)}
+.adv-legend i.done{background:var(--adv);border-color:var(--adv)}
+.adv-legend i.missed{background:var(--warn-tint);border-color:transparent}
+.adv-legend i.locked{background:var(--soft);border-style:dashed}
+.adv-board .bar{background:var(--adv-tint)}
+.adv-board .bar i{background:var(--adv-bar)}
+.adv-board .me .bar i{background:var(--adv)}
+.adv-board .me .nm,.adv-board .me .pc{color:var(--adv-ink)}
+.adv-what{display:flex;align-items:center;gap:2px;margin-top:6px;padding:4px 0;border:none;background:none;font-size:13px;font-weight:700;color:var(--adv-ink);min-height:32px}
+.scrim.center{align-items:center;padding:16px}
+.sheet.dialog{border-radius:24px;max-width:400px;padding:24px 20px 20px;max-height:88vh}
+.adv-intro{display:flex;flex-direction:column;gap:12px}
+.adv-intro .adv-candles{align-self:center;width:150px;height:90px}
+.adv-intro h2{margin:0;font-size:21px;font-weight:800;text-align:center}
+.adv-intro .lead{margin:0;font-size:15px;line-height:1.7}
+.adv-intro ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.65;color:var(--muted)}
+.adv-intro ul b,.adv-intro .lead b{color:var(--fg)}
+.adv-intro .note{background:var(--adv-tint);color:var(--adv-ink)}
+.adv-intro .note svg{color:var(--adv)}
+.nowrap{white-space:nowrap}
+.bible-seg button{white-space:nowrap;padding-inline:2px;font-size:clamp(12px,3.6vw,14px)}
+.adv-nudge{display:flex;align-items:center;gap:8px;width:100%;border:none;border-radius:12px;padding:10px 12px;background:var(--adv-tint);color:var(--adv-ink);font-size:13px;font-weight:700;text-align:left;min-height:44px}
+.adv-nudge span{flex:1;min-width:0}
+.adv-nudge em{font-style:normal;font-weight:500;display:inline-flex;align-items:center}
 @media (orientation: landscape) and (max-height: 560px){
   :root{--rail:calc(76px + env(safe-area-inset-left,0px));--sr:env(safe-area-inset-right,0px)}
   .pad{padding-left:16px;padding-right:16px}
@@ -455,7 +521,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -464,6 +530,10 @@ const NT = [['마태복음',28],['마가복음',16],['누가복음',24],['요한
 const BOOKS = [...OT.map((b,i)=>({id:i+1,name:b[0],c:b[1],t:'OT'})), ...NT.map((b,i)=>({id:40+i,name:b[0],c:b[1],t:'NT'}))];
 const BOOK = Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 const SCOPE_NAME = {OT:'구약', NT:'신약', ALL:'신구약'};
+const LUKE = 42;
+const ADVENT_WEEKS = ['소망','평화','기쁨','사랑'];
+const ADVENT_TITLES = ['예수님의 탄생 예고','예수님의 탄생','세례 요한의 사역','광야의 시험','제자들을 부르심','제자의 삶과 가르침','믿음과 긍휼','말씀과 믿음','제자의 길','이웃 사랑의 가르침','기도와 참된 복','염려보다 하나님 나라','회개와 하나님 나라','겸손과 제자의 대가','잃은 자를 찾으시는 하나님','청지기의 지혜','감사와 믿음','끈질긴 기도와 겸손','삭개오와 예루살렘','권위에 대한 질문','깨어 있으라는 말씀','최후의 만찬과 기도','십자가에 달리신 예수님','부활하신 예수님'];
+
 const ANSWERS = {O:['O','구한 대로 응답'], X:['X','허락되지 않음'], WAIT:['Wait','기다리라 하심'], HISWAY:['His Way','다른 길로 인도하심']};
 const ARCHIVED = ['O','X','WAIT','HISWAY'];
 const HOUR = 3600e3, DAY = 86400e3;
@@ -575,7 +645,7 @@ function computeProgress(profile, readings){
 /* ─── 상태 ─── */
 const S = {
   ready:false, fatal:'', session:null, profile:null, groups:[], groupId: lsGet('groupId') || null,
-  prayers:[], readings:[], board:[], todayReaders:0, inbox:[],
+  prayers:[], readings:[], board:[], todayReaders:0, advBoard:[], advToday:0, inbox:[],
   tab:'pray', page:null, adminGroupId:null, members:[], prayTab:'active', bibleView:'check', testament:null, bookId:null, sel:new Set(), ansScope:'all',
   sheet:null, cal:null, authMode:'login', authMsg:null, busy:false, theme: lsGet('theme') || 'system', fontStep: initFontStep(), draft:{}
 };
@@ -691,6 +761,8 @@ function supabaseApi(){
     hideInquiry: (id, hidden) => rpc('admin_set_inquiry_hidden', {p_id:id, p_hidden:hidden}),
     deleteInquiry: id => rpc('admin_delete_inquiry', {p_id:id}),
     todayReaders: g => rpc('group_today_readers', {p_group:g}),
+    adventBoard: (g, y) => rpc('advent_board', {p_group:g, p_year:y}),
+    adventToday: g => rpc('advent_today_readers', {p_group:g}),
   };
 }
 
@@ -810,6 +882,19 @@ function demoApi(){
       const today = appToday();
       return db.members.filter(m => m.group_id === g && (m.user_id === ME ? db.readings.some(r => r.read_on === today) : db.users[m.user_id].today)).length;
     },
+    async adventBoard(g){
+      if(!canView(g)) throw {message:'NOT_MEMBER'};
+      const a = adventInfo(), day = Math.min(24, a.day);
+      return db.members.filter(m => m.group_id === g).map((m,i) => m.user_id === ME
+        ? {nickname:db.profile.nickname, done:adventDone(a, db.readings).size, is_me:true}
+        : {nickname:db.users[m.user_id].nickname, done:Math.max(0, day - (i % 4)), is_me:false}).filter(r => r.done > 0).sort((x,y) => y.done - x.done);
+    },
+    async adventToday(g){
+      if(!canView(g)) throw {message:'NOT_MEMBER'};
+      const today = appToday(), a = adventInfo();
+      if(a.day < 1 || a.day > 24) return 0;
+      return db.members.filter(m => m.group_id === g && (m.user_id === ME ? db.readings.some(r => Number(r.book) === LUKE && r.read_on === today) : db.users[m.user_id].today)).length;
+    },
     async sendInquiry(o){ db.inquiries = db.inquiries || []; const id = Date.now(); db.inquiries.push({id, user_id:ME, created_at:new Date().toISOString(), ...o}); save(); return {id}; },
     async notifyInquiry(){ },
     async uploadInquiryPhotos(id, blobs){ DEMO_PHOTOS[id] = blobs.map((b,i) => ({path:`demo/${id}/${i}`, url:URL.createObjectURL(b)})); },
@@ -854,6 +939,7 @@ const I = {
   gear: s => ic('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',s),
   bell: s => ic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',s),
   mail: s => ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',s),
+  candle: s => ic('<path d="M9 10h6v11H9z"/><path d="M12 10V8"/><path d="M12 2c-1.5 2-1.5 3.5 0 5 1.5-1.5 1.5-3 0-5z"/>',s),
   users: s => ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',s),
 };
 
@@ -959,7 +1045,9 @@ function prayHtml(){
 
 function bibleHtml(){
   const pr = computeProgress(S.profile, S.readings);
-  const body = S.bibleView === 'check' ? checkHtml(pr) : '<!--split-->' + statsHtml(pr);
+  const advOn = adventOn();
+  if(S.bibleView === 'advent' && !advOn) S.bibleView = 'check';
+  const body = S.bibleView === 'check' ? checkHtml(pr) : S.bibleView === 'advent' ? adventHtml() : '<!--split-->' + statsHtml(pr);
   const [sideExtra, mainPart] = body.split('<!--split-->');
   return `<div class="side"><div class="word-head pad" style="background:var(--surface)"><h1 class="word-title" aria-label="성경 통독 · 주의 말씀은 내 발에 등이요 내 길에 빛이니이다">
       <span class="t t-day" aria-hidden="true">내 길의 빛</span>
@@ -987,9 +1075,10 @@ function bibleHtml(){
         <path d="M50 58 C 60 62, 76 62, 90 57" fill="none" stroke="#D29A64" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
         <g class="flame"><path d="M110 43 C 103 36, 105 28, 110 18 C 115 28, 118 36, 110 43 Z" fill="url(#wFlame)"/><path d="M110 41 C 107 37, 108 33, 110 28 C 112 33, 113 37, 110 41 Z" fill="#FFF6D6"/></g>
       </svg></div></div>
-    <div class="pad" style="background:var(--surface);padding-bottom:4px"><div class="seg" role="tablist">
+    <div class="pad" style="background:var(--surface);padding-bottom:4px"><div class="seg${advOn ? ' three bible-seg' : ''}" role="tablist">
       <button class="${S.bibleView==='check'?'on':''}" data-act="bibleView" data-v="check" aria-pressed="${S.bibleView==='check'}">읽은 장 체크</button>
-      <button class="${S.bibleView==='stats'?'on':''}" data-act="bibleView" data-v="stats" aria-pressed="${S.bibleView==='stats'}">통계</button></div></div>` +
+      <button class="${S.bibleView==='stats'?'on':''}" data-act="bibleView" data-v="stats" aria-pressed="${S.bibleView==='stats'}">통계</button>${advOn ? `
+      <button class="${S.bibleView==='advent'?'on':''}" data-act="bibleView" data-v="advent" aria-pressed="${S.bibleView==='advent'}">대림절</button>` : ''}</div></div>` +
     demoBar() + sideExtra + `</div><div class="main">${mainPart}</div>`;
 }
 function planLabel(pr){
@@ -1014,7 +1103,8 @@ function checkHtml(pr){
     S.jumpToLast = false;
     const only = S.jumpTestament; S.jumpTestament = null;
     const last = S.readings.filter(r => pr.bookSet.has(Number(r.book)) && (!only || BOOK[r.book]?.t === only)).reduce((a, r) => (!a || Number(r.id) > Number(a.id)) ? r : a, null);
-    if(last){ S.testament = BOOK[last.book].t; S.bookId = last.book; if(!only) S.scrollToCh = last.book + '-' + last.chapter; }
+    if(last){ S.testament = BOOK[last.book].t; S.bookId = last.book; if(!only && !S.quietJump) S.scrollToCh = last.book + '-' + last.chapter; }
+    S.quietJump = false;
   }
   if(!testaments.includes(S.testament)) S.testament = testaments[0];
   const books = BOOKS.filter(b => b.t === S.testament && pr.bookSet.has(b.id));
@@ -1043,6 +1133,7 @@ function checkHtml(pr){
       <div class="bar"><i style="width:${Math.min(100,pr.pct)}%"></i></div>
       ${dailyHtml(pr)}
       ${readersHtml()}
+      ${adventNudge()}
       ${outOfPlanHtml(pr)}
       ${tabs}
     </section><!--split-->
@@ -1169,6 +1260,103 @@ function achievementsHtml(){
   const rows = a.map(x => `<div class="ach"><span class="ach-ic">${I.check(18)}</span><div><b>${ymd(x.plan_start)} – ${ymd(x.plan_end)}</b><span>${esc(x.label)} · ${Number(x.chapters).toLocaleString('ko-KR')}장</span></div><span class="ach-on num">${ymd(x.completed_on)}<br>완독</span></div>`).join('');
   return `<section class="panel"><div class="panel-head"><h2>완독 기록</h2>${a.length ? `<span class="count num">${a.length}번</span>` : ''}</div>
     ${rows ? `<div class="ach-list">${rows}</div>` : '<p class="hint" style="margin:0">통독 목표를 모두 읽으면 언제부터 언제까지 무엇을 읽었는지 여기에 기록돼요.</p>'}</section>`;
+}
+
+/* ─── 대림절 누가복음 읽기: 12월 1일~24일, 하루 한 장 ─── */
+function adventInfo(today = appToday()){
+  const y = Number(today.slice(0,4)), xmas = `${y}-12-25`;
+  const dow = new Date(xmas + 'T00:00:00Z').getUTCDay();
+  const adv4 = addDays(xmas, dow === 0 ? -7 : -dow), adv1 = addDays(adv4, -21);
+  const sundays = [adv1, addDays(adv1,7), addDays(adv1,14), adv4];
+  const start = `${y}-12-01`, end = `${y}-12-24`;
+  return {y, start, end, xmas, sundays, candles: sundays.filter(d => d <= today).length,
+    day: today < start ? 0 : today > end ? 25 : Number(today.slice(8,10)),
+    inSeason: today >= addDays(adv1, -7) && today <= `${y}-12-31`, christmas: today >= xmas};
+}
+// 챌린지 기간에 읽은 누가복음 장 → 처음 읽은 날
+function adventDone(a, readings = S.readings){
+  const m = new Map();
+  for(const r of readings){
+    if(Number(r.book) !== LUKE || r.read_on < a.start || r.read_on > a.end) continue;
+    const c = Number(r.chapter); if(!m.has(c) || r.read_on < m.get(c)) m.set(c, r.read_on);
+  }
+  return m;
+}
+const adventOn = () => adventInfo().inSeason;
+function candlesSvg(a){
+  const xs = [16, 39, 85, 108], hs = [34, 30, 30, 34], cols = ['#7B4BB5','#7B4BB5','#E58BB5','#7B4BB5'];
+  const flame = (x, top) => `<g class="fl"><path d="M${x} ${top} c -4.2 -4 -3.4 -9 0 -14 c 3.4 5 4.2 10 0 14 z" fill="#FFB648"/><path d="M${x} ${top-1} c -1.6 -2 -1.3 -4.5 0 -7 c 1.3 2.5 1.6 5 0 7 z" fill="#FFF3C4"/></g>`;
+  let g = '';
+  xs.forEach((x, i) => { const top = 62 - hs[i];
+    g += `<rect x="${x-5}" y="${top}" width="10" height="${hs[i]}" rx="2" fill="${cols[i]}"/><path d="M${x} ${top} v-3" stroke="#3A2A1A" stroke-width="1.2"/>`;
+    if(i < a.candles) g += flame(x, top - 2); });
+  g += `<rect x="56" y="18" width="12" height="44" rx="2" fill="#F6F1E4" stroke="#D9CFB4"/><path d="M62 18 v-3" stroke="#3A2A1A" stroke-width="1.2"/>` + (a.christmas ? flame(62, 16) : '');
+  g += `<ellipse cx="62" cy="64" rx="58" ry="8" fill="#3F7A45"/><ellipse cx="62" cy="62" rx="50" ry="5" fill="#5E9A55"/>` +
+    [[14,66],[34,69],[62,70],[90,69],[110,66]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#D2382F"/>`).join('');
+  const lit = a.candles + (a.christmas ? 1 : 0);
+  return `<svg class="adv-candles" viewBox="0 0 124 74" role="img" aria-label="대림절 촛불 ${lit}개 켜짐">${g}</svg>`;
+}
+function adventNudge(){
+  if(!adventOn()) return '';
+  const a = adventInfo();
+  if(a.day < 1 || a.day > 24 || adventDone(a).has(a.day)) return '';
+  return `<button class="adv-nudge" data-act="bibleView" data-v="advent">${I.candle(18)}<span>대림절 누가복음 읽기 · 오늘은 ${a.day}장</span><em>읽으러 가기${I.right(16)}</em></button>`;
+}
+function adventHtml(){
+  const a = adventInfo(), done = adventDone(a), n = done.size, today = appToday(), g = curGroup();
+  const missed = a.day >= 1 ? Array.from({length: Math.min(a.day - 1, 24)}, (_,i) => i+1).filter(c => !done.has(c)) : [];
+  let card;
+  if(a.day === 0) card = `<div class="adv-today"><span class="eyebrow">곧 시작해요 · D-${daysBetween(today, a.start)}</span><strong>12월 1일, 누가복음 1장부터</strong><p>성탄까지 하루 한 장씩 24일 동안 누가복음을 읽어요. 12월 1일부터 달력의 문이 하루에 하나씩 열려요.</p></div>`;
+  else if(a.day === 25) card = n === 24
+    ? `<div class="adv-today"><span class="eyebrow">${a.christmas ? '기쁜 성탄이에요' : '챌린지 완주'}</span><strong>누가복음 24장을 모두 읽었어요</strong><p>성탄을 기다리며 하루하루 말씀으로 준비했어요. 「오늘 다윗의 동네에 너희를 위하여 구주가 나셨으니」</p></div>`
+    : `<div class="adv-today"><span class="eyebrow">${a.christmas ? '기쁜 성탄이에요' : '챌린지가 끝났어요'}</span><strong>누가복음 <span class="num">${n}</span> / 24장을 읽었어요</strong><p>12월 24일까지 읽은 장이 챌린지에 들어가요. 남은 장은 통독 체크에서 이어 읽을 수 있어요.</p></div>`;
+  else {
+    const c = a.day, has = done.has(c);
+    card = `<div class="adv-today"><span class="eyebrow">오늘의 말씀 · ${md(today)} (${weekday(today)}) · ${c}일째</span><strong>누가복음 ${c}장</strong><p>${esc(ADVENT_TITLES[c-1])}</p>
+      ${has ? `<span class="adv-ok">${I.check(16)}오늘 장을 읽었어요</span>` : `<button class="btn btn-adv btn-block" data-act="adventRead">${I.check(16)}누가복음 ${c}장 읽었어요</button>`}</div>`;
+  }
+  const week = a.candles ? `대림절 ${a.candles}주 · ${ADVENT_WEEKS[a.candles-1]}의 촛불` : `대림절 첫 주일은 ${md(a.sundays[0])}`;
+  const readers = g && a.day >= 1 && a.day <= 24 ? `<div class="readers">${I.users(16)}<span>${esc(g.name)}에서 오늘 <b class="num">${S.advToday || 0}명</b>이 누가복음을 읽었어요</span></div>` : '';
+  const head = `<section class="adv-head pad">
+      <div class="adv-top"><div><div class="eyebrow">대림절 챌린지 · <span class="nowrap">12. 1 – 12. 24</span></div><h2>성탄까지 누가복음 읽기</h2><span class="adv-week">${week}</span><button class="adv-what" data-act="adventIntro">대림절이란?${I.right(14)}</button></div>${candlesSvg(a)}</div>
+      <div class="adv-prog"><span>읽은 장 <b class="num">${n} / 24</b></span><span class="abar"><i style="width:${n/24*100}%"></i></span><span class="num">${Math.floor(n/24*100)}%</span></div>
+      ${card}
+      ${missed.length && a.day <= 24 ? `<p class="adv-missed">지난 장 ${missed.length}장(${missed.join(', ')}장)이 남았어요 · 달력에서 눌러 함께 표시할 수 있어요</p>` : ''}
+      ${readers}
+    </section>`;
+  let doors = '';
+  for(let c=1;c<=24;c++){
+    const k = LUKE + '-' + c, sel = S.sel.has(k), on = done.get(c);
+    const st = on ? 'done' : sel ? 'sel' : c > a.day ? 'locked' : c === a.day ? 'today' : 'missed';
+    const label = `12월 ${c}일, 누가복음 ${c}장${on ? `, ${md(on)}에 읽음` : st === 'locked' ? ', 아직 열리지 않음' : st === 'missed' ? ', 아직 안 읽음' : ''}`;
+    doors += `<button class="adv-door ${st}" data-act="adventDoor" data-v="${c}" aria-pressed="${sel}" aria-label="${label}"><b class="num">${c}</b><small class="num">${c}장</small>${on ? `<span class="mk">${I.check(12)}</span>` : ''}</button>`;
+  }
+  const rows = (S.advBoard || []).map(b => `<div class="${b.is_me?'me':''}"><span class="nm">${esc(b.nickname)}</span><span class="bar"><i style="width:${Math.min(100, Number(b.done)/24*100)}%"></i></span><span class="pc num">${Number(b.done)}장</span></div>`).join('');
+  const board = g ? `<section class="panel"><div class="panel-head"><h2>함께 읽는 사람들</h2><span class="count">${esc(g.name)}</span></div>
+      <div class="board adv-board">${rows || `<span class="hint">${a.day === 0 ? '12월 1일부터 함께 읽은 장 수가 여기에 보여요.' : a.day === 25 ? '챌린지 기간에 누가복음을 읽은 사람이 없어요.' : '아직 챌린지를 시작한 사람이 없어요. 첫 장을 읽어 보세요!'}</span>`}</div></section>` : '';
+  return head + `<!--split--><div class="panels pad adv-main">
+    <section class="panel"><div class="panel-head"><h2>대림절 달력</h2><span class="count num">12월 1일 – 24일</span></div>
+      <div class="adv-grid">${doors}</div>
+      <div class="adv-legend"><span><i class="done"></i>읽음</span><span><i class="missed"></i>지난 장</span><span><i class="locked"></i>아직 안 열림</span></div>
+      <p class="hint" style="margin:0">누가복음을 읽으면 성경 통독 기록에도 함께 남아요. 통독 체크에서 누가복음을 읽어도 여기에 들어가요.</p></section>
+    ${board}</div>
+    ${S.sel.size ? confirmHtml() : ''}`;
+}
+async function loadAdvent(){
+  const g = S.groupId;
+  if(!g || !adventOn()) { S.advBoard = []; S.advToday = 0; return; }
+  try{
+    const [b,t] = await Promise.all([API.adventBoard(g, adventInfo().y), API.adventToday(g)]);
+    if(g !== S.groupId) return;
+    S.advBoard = b || []; S.advToday = Number(t) || 0;
+  }catch(e){ S.advBoard = S.advBoard || []; }
+}
+// 읽은 장을 등록한 뒤: 챌린지를 막 다 채웠으면 축하해요
+function adventAfterRead(before){
+  if(!adventOn()) return false;
+  const a = adventInfo(), now = adventDone(a).size;
+  if(before < 24 && now === 24){ celebrate('대림절 챌린지 완주', '누가복음 24장', '성탄을 기다리며 누가복음을 모두 읽었어요. 기쁜 성탄 맞으세요!'); return true; }
+  return false;
 }
 
 function answersHtml(){
@@ -1608,10 +1796,21 @@ function sheetHtml(){
     body = `<div class="sheet-head"><h2>서버 바꾸기</h2><button class="icon-btn" data-act="close" aria-label="닫기">${I.x(22)}</button></div>
       <div class="menu">${S.groups.map(g => `<button class="menu-row" data-act="switchGroup" data-id="${g.id}" aria-pressed="${g.id===S.groupId}"><span>${esc(g.name)}<small class="hint" style="display:block">멤버 ${g.member_count}명${g.my_role==='admin' ? ' · 관리자' : (!g.my_role ? ' · 총 관리자로 보기' : '')}</small></span><span class="val" style="color:var(--accent)">${g.id===S.groupId ? I.check(20) : ''}</span></button>`).join('')}</div>
       <div class="field"><span class="label">다른 서버에 들어가기</span><form class="inline" data-form="join"><input id="join-code" type="text" class="code-input" maxlength="12" placeholder="입장 코드" aria-label="입장 코드" autocomplete="off" autocapitalize="characters"><button class="btn btn-accent" type="submit">들어가기</button></form></div>`;
+  } else if(t === 'adventIntro'){
+    const a = adventInfo();
+    body = `<div class="adv-intro">${candlesSvg({...a, candles:4, christmas:true})}
+      <h2>대림절이란?</h2>
+      <p class="lead"><b>대림절(待臨節, Advent)</b>은 성탄절 전 4주 동안 <b>예수님의 탄생</b>을 기념하며 기다리고, 다시 오실 <b>예수님의 재림</b>을 소망하며 기다리는 절기예요.</p>
+      <ul><li>‘Advent’는 라틴어 ‘Adventus’에서 왔고 <b>‘오심’</b>이라는 뜻이에요.</li>
+        <li>교회력으로는 대림절부터 새해가 시작돼요. 올해는 <b>${md(a.sundays[0])}</b>이 대림절 첫 주일이에요.</li>
+        <li>주일마다 촛불을 하나씩 켜며 <b>소망 · 평화 · 기쁨 · 사랑</b>을 묵상하고, 성탄에 가운데 촛불을 켜요.</li></ul>
+      <div class="note">${I.book(18)}<span>12월 1일부터 24일까지 하루 한 장씩 <b>누가복음 24장</b>을 읽으며 함께 성탄을 준비해요.</span></div></div>
+      <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="adventIntroOff">다시 보지 않기</button><button class="btn btn-adv btn-block" data-act="close">닫기</button></div>`;
   } else if(t === 'confirm'){
     body = `<div class="sheet-head"><h2>${S.sheet.title}</h2></div><p class="lead">${S.sheet.text}</p>
       <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="close">취소</button><button class="btn btn-danger btn-block" data-act="confirmYes" ${S.busy?'disabled':''}>${S.sheet.yes}</button></div>`;
   }
+  if(t === 'adventIntro') return `<div class="scrim center" data-act="close"><div class="sheet dialog" role="dialog" aria-modal="true" aria-label="대림절이란?" data-act="noop">${body}</div></div>`;
   return `<div class="scrim" data-act="close"><div class="sheet pad" role="dialog" aria-modal="true" data-act="noop"><span class="grabber"></span>${body}</div></div>`;
 }
 function askConfirm(title, text, yes, run){ S.sheet = {type:'confirm', title, text, yes, run}; render(); }
@@ -1712,6 +1911,7 @@ async function loadGroupData(retry = true){
     const [p,b,t] = await Promise.all([API.loadPrayers(g), API.loadBoard(g), API.todayReaders(g)]);
     if(g !== S.groupId) return;
     S.prayers = p || []; S.board = b || []; S.todayReaders = Number(t) || 0;
+    await loadAdvent();
   }catch(e){
     if(retry && String(e?.message||'').includes('NOT_MEMBER')){ await loadGroups(); return loadGroupData(false); }
     throw e;
@@ -1751,7 +1951,7 @@ function withThemeTransition(fn){
 }
 function applyTheme(){ const r = document.documentElement; if(S.theme === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', S.theme); }
 async function guard(fn){ if(S.busy) return; S.busy = true; try{ await fn(); }catch(e){ toast(errMsg(e)); }finally{ S.busy = false; render(); } }
-async function switchTo(id){ S.groupId = id; lsSet('groupId', id); S.prayers = []; S.board = []; S.todayReaders = 0; S.prayTab = 'active'; await loadGroupData(); }
+async function switchTo(id){ S.groupId = id; lsSet('groupId', id); S.prayers = []; S.board = []; S.todayReaders = 0; S.advBoard = []; S.advToday = 0; S.prayTab = 'active'; await loadGroupData(); }
 
 /* ─── 동작 ─── */
 const ACT = {
@@ -1813,7 +2013,26 @@ const ACT = {
   askModDelete(d){ const id = Number(d.id); askConfirm('관리자 권한으로 지울까요?', '이 기도제목과 함께 기도한 기록이 모두 지워지고, 되돌릴 수 없어요.', '지우기', async () => { await API.modDelete(id); await loadGroupData(); toast('관리자 권한으로 지웠어요'); }); },
   confirmYes(){ const run = S.sheet?.run; if(!run) return; guard(async () => { try{ await run(); } finally { S.sheet = null; } }); },
   close(){ S.sheet = null; render(); },
-  bibleView(d){ S.bibleView = d.v; render(); if(d.v === 'stats') loadGroupData().then(render).catch(()=>{}); },
+  bibleView(d){ S.quietJump = d.v === 'check'; if((S.bibleView === 'advent') !== (d.v === 'advent')){ S.sel.clear(); S.fixMode = false; } if(d.v === 'advent' && S.bibleView !== 'advent' && lsGet('adventIntroOff') !== String(adventInfo().y)) S.sheet = {type:'adventIntro'}; S.bibleView = d.v; render(); window.scrollTo(0,0); if(d.v === 'stats' || d.v === 'advent') loadGroupData().then(render).catch(()=>{}); },
+  adventIntro(){ S.sheet = {type:'adventIntro'}; render(); },
+  adventIntroOff(){ lsSet('adventIntroOff', String(adventInfo().y)); S.sheet = null; render(); toast('대림절 소개는 「대림절이란?」을 눌러 다시 볼 수 있어요'); },
+  adventDoor(d){
+    const a = adventInfo(), c = Number(d.v), on = adventDone(a).get(c), k = LUKE + '-' + c;
+    if(on){ toast(`누가복음 ${c}장 · ${md(on)}에 읽었어요`); return; }
+    if(a.day === 0 || (c > a.day && a.day <= 24)){ toast(`12월 ${c}일에 열려요`); return; }
+    if(a.day === 25){ toast('챌린지 기간이 끝났어요 · 통독 체크에서 이어 읽을 수 있어요'); return; }
+    S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); render();
+  },
+  adventRead(){
+    const a = adventInfo(), c = a.day;
+    if(c < 1 || c > 24) return;
+    guard(async () => {
+      const before = adventDone(a).size;
+      await API.addReadings([{book:LUKE, chapter:c}]); S.readings = await API.loadReadings(); await loadGroupData();
+      await syncAchievement();
+      if(!adventAfterRead(before)) toast(`누가복음 ${c}장 읽었어요 · ${adventDone(adventInfo()).size} / 24장`);
+    });
+  },
   testament(d){ S.testament = d.v; S.bookId = null; S.jumpTestament = d.v; S.fixMode = false; S.sel.clear(); render(); },
   book(d){ S.bookId = Number(d.v); render(); },
   ch(d){ if(Date.now() < suppressClickUntil) return; S.sel.has(d.k) ? S.sel.delete(d.k) : S.sel.add(d.k); render(); },
@@ -1830,12 +2049,13 @@ const ACT = {
   confirmRead(){
     const list = [...S.sel].map(k => { const [book,chapter] = k.split('-').map(Number); return {book, chapter}; });
     guard(async () => {
-      const before = completedBooks(), beforeDone = computeProgress(S.profile, S.readings).remaining <= 0;
+      const before = completedBooks(), beforeDone = computeProgress(S.profile, S.readings).remaining <= 0, advBefore = adventDone(adventInfo()).size;
       await API.addReadings(list); const n = list.length; S.sel.clear(); S.readings = await API.loadReadings(); await loadGroupData();
       const fresh = completedBooks().filter(id => !before.includes(id));
       const allDone = !beforeDone && computeProgress(S.profile, S.readings).remaining <= 0;
       await syncAchievement();
-      if(allDone) celebrate('통독 목표 달성', `${planLabel(computeProgress(S.profile, S.readings))}`, '목표한 성경을 모두 읽었어요. 통계의 「완독 기록」에 남겨 두었어요!');
+      if(adventAfterRead(advBefore)){}
+      else if(allDone) celebrate('통독 목표 달성', `${planLabel(computeProgress(S.profile, S.readings))}`, '목표한 성경을 모두 읽었어요. 통계의 「완독 기록」에 남겨 두었어요!');
       else if(fresh.length) celebrate('한 권 완독', `${fresh.map(id => BOOK[id].name).join(' · ')}`, fresh.length === 1 ? `${BOOK[fresh[0]].name} ${BOOK[fresh[0]].c}장을 모두 읽었어요` : `${fresh.length}권을 모두 읽었어요`);
       else toast(`${md(appToday())}, ${n}장 등록했어요`);
     });
