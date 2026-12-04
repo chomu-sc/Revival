@@ -19,7 +19,7 @@
 </head>
 <body>
 <title>기도와 말씀</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap&text=%EB%82%B4%EA%B8%B8%EC%9D%98%EB%B9%9B%EB%B0%9C%EB%93%B1%EC%84%B1%EA%B2%BD%ED%86%B5%EB%8F%85">
 <style>
 /* Layout: one phone-width column (max 480px). Sunrise/night hill hero on the prayer tab, fixed bottom nav, bottom sheets for writing. */
@@ -32,7 +32,6 @@
   --day:block; --night:none; --day-op:1; --night-op:0; --hero-ink:#2A2620; --brush-ink:#22201A; --brush-accent:#B44016;
   --adv:#6B3FA0; --on-adv:#FFFFFF; --adv-tint:#F1EAF8; --adv-ink:#55308A; --adv-bar:#C3A8E6;
   --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --serif:'Gowun Batang','AppleMyungjo','Noto Serif KR',serif;
   --lift:0 1px 2px rgba(28,39,72,.04),0 6px 18px rgba(28,39,72,.06); --nav-bg:rgba(255,255,255,.86);
   --pop:#1C2748; --on-pop:#FFFFFF;
   /* Season colour (Advent purple) lives only in --adv*; everyday action colour is --accent alone. */
@@ -521,8 +520,8 @@ button.server-btn{cursor:pointer}
   .sheet{max-height:96dvh}
 }
 /* ─── 디자인 다듬기 (2026-12): 낮·밤 테마는 그대로, 제목은 바탕체, 카드는 테두리 대신 옅은 그림자 ─── */
-.topbar h1,.ans-head h1,.subhead h1,.sheet-head h2,.book-title h2,.panel h2,.adv-top h2,.adv-intro h2,.celebrate-card strong{font-family:var(--serif);font-weight:700;letter-spacing:-.3px}
-.big,.ring b,.goal-text .per{font-family:var(--serif);font-weight:700;letter-spacing:-.5px}
+.topbar h1,.ans-head h1,.subhead h1,.sheet-head h2,.book-title h2,.panel h2,.adv-top h2,.adv-intro h2,.celebrate-card strong{font-weight:700;letter-spacing:-.3px}
+.big,.ring b,.goal-text .per{font-weight:700;letter-spacing:-.5px}
 .card{border-radius:18px;padding:18px;gap:14px;box-shadow:var(--lift);border-color:color-mix(in srgb,var(--line) 75%,transparent)}
 .content{font-size:16px;line-height:1.75;letter-spacing:-.1px}
 .panel,.menu{box-shadow:var(--lift)}
@@ -567,7 +566,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.2-beta.2';
+const APP_VERSION = '1.3.2-beta.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -577,6 +576,9 @@ const BOOKS = [...OT.map((b,i)=>({id:i+1,name:b[0],c:b[1],t:'OT'})), ...NT.map((
 const BOOK = Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 const SCOPE_NAME = {OT:'구약', NT:'신약', ALL:'신구약'};
 const LUKE = 42;
+// 대림절 챌린지는 대림절 화면에서 체크한 장(via='advent')만 세요. 이 날짜 전에 읽은 누가복음은 예전 방식대로 모두 들어가요.
+// 실제 앱에 반영할 때 이 날짜와 DB의 advent_legacy_until()을 그 배포일로 함께 바꿔요.
+const ADVENT_LEGACY_UNTIL = '2026-12-05';
 const ADVENT_WEEKS = ['소망','평화','기쁨','사랑'];
 const ADVENT_TITLES = ['예수님의 탄생 예고','예수님의 탄생','세례 요한의 사역','광야의 시험','제자들을 부르심','제자의 삶과 가르침','믿음과 긍휼','말씀과 믿음','제자의 길','이웃 사랑의 가르침','기도와 참된 복','염려보다 하나님 나라','회개와 하나님 나라','겸손과 제자의 대가','잃은 자를 찾으시는 하나님','청지기의 지혜','감사와 믿음','끈질긴 기도와 겸손','삭개오와 예루살렘','권위에 대한 질문','깨어 있으라는 말씀','최후의 만찬과 기도','십자가에 달리신 예수님','부활하신 예수님'];
 
@@ -774,7 +776,7 @@ function supabaseApi(){
     async loadReadings(){
       const all = [];
       for(let from=0;;from+=1000){
-        const d = chk(await sb.from('readings').select('id,book,chapter,read_on').eq('user_id',uid()).order('id').range(from, from+999));
+        const d = chk(await sb.from('readings').select('id,book,chapter,read_on,via').eq('user_id',uid()).order('id').range(from, from+999));
         all.push(...d); if(d.length < 1000) break;
       }
       return all;
@@ -823,8 +825,8 @@ function supabaseApi(){
     hideInquiry: (id, hidden) => rpc('admin_set_inquiry_hidden', {p_id:id, p_hidden:hidden}),
     deleteInquiry: id => rpc('admin_delete_inquiry', {p_id:id}),
     todayReaders: g => rpc('group_today_readers', {p_group:g}),
-    adventBoard: (g, y) => rpc('advent_board', {p_group:g, p_year:y}),
-    adventToday: g => rpc('advent_today_readers', {p_group:g}),
+    adventBoard: (g, y) => rpc('advent_board_v2', {p_group:g, p_year:y}),
+    adventToday: g => rpc('advent_today_readers_v2', {p_group:g}),
   };
 }
 
@@ -932,7 +934,7 @@ function demoApi(){
     async deleteAchievement(id){ db.achievements = (db.achievements||[]).filter(a => a.id !== id); save(); },
     async loadGoalHistory(){ return (db.goalHist||[]).slice().sort((a,b) => a.set_on < b.set_on ? -1 : 1); },
     async setDailyGoal(goal){ db.goalHist = (db.goalHist||[]).filter(h => h.set_on !== appToday()); db.goalHist.push({set_on:appToday(), goal}); save(); },
-    async addReadings(list){ const d = appToday(), base = Date.now(); list.forEach((r,i) => db.readings.push({id:base+i, book:r.book, chapter:r.chapter, read_on:d})); save(); },
+    async addReadings(list){ const d = appToday(), base = Date.now(); list.forEach((r,i) => db.readings.push({id:base+i, book:r.book, chapter:r.chapter, read_on:d, ...(r.via ? {via:r.via} : {})})); save(); },
     async deleteReadings(ids){ const set = new Set(ids); db.readings = db.readings.filter(r => !set.has(r.id)); save(); },
     async loadBoard(g){
       if(!canView(g)) throw {message:'NOT_MEMBER'};
@@ -957,7 +959,7 @@ function demoApi(){
       if(!canView(g)) throw {message:'NOT_MEMBER'};
       const today = appToday(), a = adventInfo();
       if(a.day < 1 || a.day > 24) return 0;
-      return db.members.filter(m => m.group_id === g && (m.user_id === ME ? db.readings.some(r => Number(r.book) === LUKE && r.read_on === today) : db.users[m.user_id].today)).length;
+      return db.members.filter(m => m.group_id === g && (m.user_id === ME ? db.readings.some(r => Number(r.book) === LUKE && r.via === 'advent' && r.read_on === today) : db.users[m.user_id].today)).length;
     },
     async sendInquiry(o){ db.inquiries = db.inquiries || []; const id = Date.now(); db.inquiries.push({id, user_id:ME, created_at:new Date().toISOString(), ...o}); save(); return {id}; },
     async notifyInquiry(){ },
@@ -1342,6 +1344,7 @@ function adventDone(a, readings = S.readings){
   const m = new Map();
   for(const r of readings){
     if(Number(r.book) !== LUKE || r.read_on < a.start || r.read_on > a.end) continue;
+    if(r.via !== 'advent' && r.read_on >= ADVENT_LEGACY_UNTIL) continue;
     const c = Number(r.chapter); if(!m.has(c) || r.read_on < m.get(c)) m.set(c, r.read_on);
   }
   return m;
@@ -1402,7 +1405,7 @@ function adventHtml(){
     <section class="panel"><div class="panel-head"><h2>대림절 달력</h2><span class="count num">12월 1일 – 24일</span></div>
       <div class="adv-grid">${doors}</div>
       <div class="adv-legend"><span><i class="done"></i>읽음</span><span><i class="missed"></i>지난 장</span><span><i class="locked"></i>아직 안 열림</span></div>
-      <p class="hint" style="margin:0">누가복음을 읽으면 성경 통독 기록에도 함께 남아요. 통독 체크에서 누가복음을 읽어도 여기에 들어가요.</p></section>
+      <p class="hint" style="margin:0">대림절 달력에서 체크한 장만 챌린지에 들어가요. 체크한 장은 성경 통독 기록에도 함께 남아요.</p></section>
     ${board}</div>
     ${S.sel.size ? confirmHtml() : ''}`;
 }
@@ -2122,7 +2125,7 @@ const ACT = {
     if(c < 1 || c > 24) return;
     guard(async () => {
       const before = adventDone(a).size;
-      await API.addReadings([{book:LUKE, chapter:c}]); S.readings = await API.loadReadings(); await loadGroupData();
+      await API.addReadings([{book:LUKE, chapter:c, via:'advent'}]); S.readings = await API.loadReadings(); await loadGroupData();
       await syncAchievement();
       if(!adventAfterRead(before)) toast(`누가복음 ${c}장 읽었어요 · ${adventDone(adventInfo()).size} / 24장`);
     });
@@ -2141,7 +2144,8 @@ const ACT = {
     guard(async () => { await API.deleteReadings(ids); S.sel.clear(); S.fixMode = false; S.readings = await API.loadReadings(); await loadGroupData(); toast(`${ids.length}장의 읽은 기록을 지웠어요`); });
   },
   confirmRead(){
-    const list = [...S.sel].map(k => { const [book,chapter] = k.split('-').map(Number); return {book, chapter}; });
+    const adv = S.bibleView === 'advent';
+    const list = [...S.sel].map(k => { const [book,chapter] = k.split('-').map(Number); return adv ? {book, chapter, via:'advent'} : {book, chapter}; });
     guard(async () => {
       const before = completedBooks(), beforeDone = computeProgress(S.profile, S.readings).remaining <= 0, advBefore = adventDone(adventInfo()).size;
       await API.addReadings(list); const n = list.length; S.sel.clear(); S.readings = await API.loadReadings(); await loadGroupData();
