@@ -2,9 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoqunsxucnexolzhktx.supabase.co wss://wmoqunsxucnexolzhktx.supabase.co; img-src 'self' data: blob: https://wmoqunsxucnexolzhktx.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#F7F8FB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1424" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F6FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1222" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="말씀 테스트">
 <meta name="application-name" content="기도와 말씀">
@@ -17,37 +19,44 @@
 </head>
 <body>
 <title>기도와 말씀</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap&text=%EB%82%B4%EA%B8%B8%EC%9D%98%EB%B9%9B%EB%B0%9C%EB%93%B1%EC%84%B1%EA%B2%BD%ED%86%B5%EB%8F%85">
 <style>
 /* Layout: one phone-width column (max 480px). Sunrise/night hill hero on the prayer tab, fixed bottom nav, bottom sheets for writing. */
 :root{
-  --bg:#F7F8FB; --surface:#FFFFFF; --line:#E6E8EF; --fg:#1A1A1A; --muted:#4A4F5C; --faint:#6B7080;
-  --chip-line:#D6D9E2; --soft:#F3F4F7; --accent:#2F5BD3; --accent-ink:#1E3F9E; --accent-tint:#E8EDFB;
-  --on-accent:#FFFFFF; --strong:#1A1A1A; --on-strong:#FFFFFF; --warn:#B4461B; --warn-tint:#FCEBE3;
-  --bar:#9DB6EE; --target:#D2561A; --scrim:rgba(15,20,35,.45); --shadow:rgba(26,26,26,.18);
+  --bg:#F3F6FA; --surface:#FFFFFF; --line:#E2E7EF; --fg:#17203A; --muted:#475166; --faint:#667085;
+  --chip-line:#D3DAE6; --soft:#EEF2F8; --accent:#2D58C8; --accent-ink:#1C3E93; --accent-tint:#E6EDFA;
+  --on-accent:#FFFFFF; --strong:#1C2748; --on-strong:#FFFFFF; --warn:#B4461B; --warn-tint:#FCEBE3;
+  --bar:#9DB6EE; --target:#D2561A; --scrim:rgba(15,20,40,.45); --shadow:rgba(28,39,72,.16);
   --o-bg:#E8EDFB; --o-fg:#1E3F9E; --x-bg:#EEEFF3; --x-fg:#3F4452; --w-bg:#DFF0F5; --w-fg:#14596B; --h-bg:#FCEBDD; --h-fg:#8A3D0B;
   --day:block; --night:none; --day-op:1; --night-op:0; --hero-ink:#2A2620; --brush-ink:#22201A; --brush-accent:#B44016;
   --adv:#6B3FA0; --on-adv:#FFFFFF; --adv-tint:#F1EAF8; --adv-ink:#55308A; --adv-bar:#C3A8E6;
   --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --serif:'Gowun Batang','AppleMyungjo','Noto Serif KR',serif;
+  --lift:0 1px 2px rgba(28,39,72,.04),0 6px 18px rgba(28,39,72,.06); --nav-bg:rgba(255,255,255,.86);
+  --pop:#1C2748; --on-pop:#FFFFFF;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0E1424; --surface:#18203A; --line:#26304D; --fg:#E9ECF5; --muted:#B4BBCD; --faint:#9AA3BB;
-  --chip-line:#34405E; --soft:#1F2844; --accent:#6EAAFF; --accent-ink:#9CC2FF; --accent-tint:#1E2E55;
-  --on-accent:#0E1424; --strong:#E9ECF5; --on-strong:#0E1424; --warn:#FFB08A; --warn-tint:#3A2418;
+  --bg:#0C1222; --surface:#151D35; --line:#232D4A; --fg:#E9ECF5; --muted:#B4BBCD; --faint:#9AA3BB;
+  --chip-line:#323E5E; --soft:#1C2541; --accent:#6EAAFF; --accent-ink:#9CC2FF; --accent-tint:#1E2E55;
+  --on-accent:#0C1222; --strong:#F1E8CF; --on-strong:#121A31; --warn:#FFB08A; --warn-tint:#3A2418;
   --bar:#3D5E9C; --target:#FFB08A; --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
   --o-bg:#1E2E55; --o-fg:#9CC2FF; --x-bg:#26304D; --x-fg:#C9CFDD; --w-bg:#14353F; --w-fg:#8FD3E6; --h-bg:#3A2418; --h-fg:#FFB08A;
   --day:none; --night:block; --day-op:0; --night-op:1; --hero-ink:#F3EBD2; --brush-ink:#F6F1E4; --brush-accent:#6EAAFF; color-scheme:dark;
   --adv:#B48CE8; --on-adv:#1A1030; --adv-tint:#2C2347; --adv-ink:#D2B8F5; --adv-bar:#5E4790;
+  --lift:0 0 0 1px rgba(255,255,255,.02); --nav-bg:rgba(21,29,53,.86);
+  --pop:#26315A; --on-pop:#EEF1F8;
 }}
 :root[data-theme="dark"]{
-  --bg:#0E1424; --surface:#18203A; --line:#26304D; --fg:#E9ECF5; --muted:#B4BBCD; --faint:#9AA3BB;
-  --chip-line:#34405E; --soft:#1F2844; --accent:#6EAAFF; --accent-ink:#9CC2FF; --accent-tint:#1E2E55;
-  --on-accent:#0E1424; --strong:#E9ECF5; --on-strong:#0E1424; --warn:#FFB08A; --warn-tint:#3A2418;
+  --bg:#0C1222; --surface:#151D35; --line:#232D4A; --fg:#E9ECF5; --muted:#B4BBCD; --faint:#9AA3BB;
+  --chip-line:#323E5E; --soft:#1C2541; --accent:#6EAAFF; --accent-ink:#9CC2FF; --accent-tint:#1E2E55;
+  --on-accent:#0C1222; --strong:#F1E8CF; --on-strong:#121A31; --warn:#FFB08A; --warn-tint:#3A2418;
   --bar:#3D5E9C; --target:#FFB08A; --scrim:rgba(0,0,0,.6); --shadow:rgba(0,0,0,.5);
   --o-bg:#1E2E55; --o-fg:#9CC2FF; --x-bg:#26304D; --x-fg:#C9CFDD; --w-bg:#14353F; --w-fg:#8FD3E6; --h-bg:#3A2418; --h-fg:#FFB08A;
   --day:none; --night:block; --day-op:0; --night-op:1; --hero-ink:#F3EBD2; --brush-ink:#F6F1E4; --brush-accent:#6EAAFF; color-scheme:dark;
   --adv:#B48CE8; --on-adv:#1A1030; --adv-tint:#2C2347; --adv-ink:#D2B8F5; --adv-bar:#5E4790;
+  --lift:0 0 0 1px rgba(255,255,255,.02); --nav-bg:rgba(21,29,53,.86);
+  --pop:#26315A; --on-pop:#EEF1F8;
 }
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased;word-break:keep-all;zoom:var(--ui-zoom,1)}
@@ -505,6 +514,36 @@ button.server-btn{cursor:pointer}
   .scrim{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
   .sheet{max-height:96dvh}
 }
+/* ─── 디자인 다듬기 (2026-12): 낮·밤 테마는 그대로, 제목은 바탕체, 카드는 테두리 대신 옅은 그림자 ─── */
+.topbar h1,.ans-head h1,.subhead h1,.sheet-head h2,.book-title h2,.panel h2,.adv-top h2,.adv-intro h2,.celebrate-card strong{font-family:var(--serif);font-weight:700;letter-spacing:-.3px}
+.big,.ring b,.goal-text .per{font-family:var(--serif);font-weight:700;letter-spacing:-.5px}
+.card{border-radius:18px;padding:18px;gap:14px;box-shadow:var(--lift);border-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.content{font-size:16px;line-height:1.75;letter-spacing:-.1px}
+.panel,.menu{box-shadow:var(--lift)}
+.tile{box-shadow:var(--lift)}
+.filterbar{border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.chip{transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.btn-accent{box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 26%,transparent)}
+.btn{transition:transform .12s ease,filter .12s ease}
+.btn:active:not(:disabled),.fab:active,.chip:active{transform:scale(.97)}
+.fab{box-shadow:0 10px 26px color-mix(in srgb,var(--strong) 32%,transparent)}
+.ch{border-radius:12px;transition:background-color .12s ease,color .12s ease}
+.nav{background:var(--nav-bg);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.nav-ic{padding:4px 16px;border-radius:999px;transition:background-color .2s ease}
+.nav button.on .nav-ic{background:var(--accent-tint)}
+.nav-badge{left:calc(100% - 24px)}
+.nav-dot{right:13px;top:3px}
+.sheet{box-shadow:0 -10px 40px var(--shadow)}
+.sheet-head h2{font-size:21px}
+/* ─── UX 정리 (2026-12) ─── */
+#app[data-tab=pray] .main .list{padding-bottom:88px}
+#app[data-tab=pray] ~ .toast{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+#app:has(.confirm) ~ .toast{bottom:calc(var(--confirm-h,150px) + 96px + env(safe-area-inset-bottom,0px))}
+.nav button{font-size:12px}
+.toast,.confirm{background:var(--pop);color:var(--on-pop)}
+.confirm{border:1px solid color-mix(in srgb,var(--on-pop) 10%,transparent)}
+.confirm .btn-ghost{color:var(--on-pop)}
+@media (orientation: landscape) and (max-height: 560px){ #app[data-tab=pray] ~ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))} }
 .beta-badge{position:fixed;z-index:90;top:calc(4px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:#E8622C;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;pointer-events:none;opacity:.92;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
@@ -517,11 +556,12 @@ button.server-btn{cursor:pointer}
 const SUPABASE_URL = 'https://wmoqunsxucnexolzhktx.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indtb3F1bnN4dWNuZXhvbHpoa3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NDM2MzUsImV4cCI6MjEwOTAxOTYzNX0.L5Yoaq3FSbjzeVoEMfoSjNapAF3-skLu0dAdApGYGgQ';
 const IS_DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+try{ if(window.top !== window.self) window.top.location.replace(window.self.location.href); }catch(e){ document.documentElement.innerHTML = ''; }
 const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2-beta.1';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -553,6 +593,20 @@ const floor1 = n => (Math.floor(n*10+1e-9)/10).toFixed(1);
 const ceil1 = n => (Math.ceil(n*10-1e-9)/10).toFixed(1);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rel(ts){ const m = Math.floor((Date.now()-new Date(ts))/60000); if(m<1) return '방금'; if(m<60) return m+'분 전'; const h = Math.floor(m/60); if(h<24) return h+'시간 전'; const d = Math.floor(h/24); return d<30 ? d+'일 전' : md(kstDate(ts)); }
+/* ─── 비밀번호 규칙: 8자 이상, 영문과 숫자를 함께 ─── */
+const PW_MIN = 8;
+const PW_HINT = `${PW_MIN}자 이상 · 영문과 숫자를 함께`;
+const WEAK_PW = ['password1','qwerty123','abcd1234','1234abcd','a1234567','asdf1234','iloveyou1','jesus1234','amen1234','qwer1234'];
+function pwProblem(pw, email){
+  pw = String(pw || '');
+  if(pw.length < PW_MIN) return `비밀번호는 ${PW_MIN}자 이상으로 정해주세요.`;
+  if(pw.length > 72) return '비밀번호는 72자까지 쓸 수 있어요.';
+  if(!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return '비밀번호에 영문과 숫자를 함께 넣어 주세요.';
+  if(/^(.)\1+$/.test(pw) || WEAK_PW.includes(pw.toLowerCase())) return '너무 쉬운 비밀번호예요. 다른 비밀번호로 정해주세요.';
+  const id = String(email || '').split('@')[0].toLowerCase();
+  if(id.length >= 4 && pw.toLowerCase().includes(id)) return '비밀번호에 이메일 아이디를 넣지 말아 주세요.';
+  return '';
+}
 function lsGet(k){ try{ return localStorage.getItem(LS_PREFIX + k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(LS_PREFIX + k,v); }catch(e){} }
 
@@ -688,6 +742,8 @@ function supabaseApi(){
     loginSucceeded: () => rpc('login_succeeded'),
     resendSignup: email => sb.auth.resend({type:'signup', email, options:{emailRedirectTo: location.origin + location.pathname}}).then(chk),
     updatePassword: password => sb.auth.updateUser({password}).then(chk),
+    reauth: (email,password) => sb.auth.signInWithPassword({email,password}).then(chk),
+    signOutOthers: () => sb.auth.signOut({scope:'others'}).then(r => { if(r?.error) throw r.error; }),
     async deleteAccount(pw){ await rpc('delete_my_account', {p_password:pw}); try{ await sb.auth.signOut({scope:'local'}); }catch(e){} },
     loadProfile: () => sb.from('profiles').select('*').eq('id',uid()).single().then(chk),
     updateProfile: p => sb.from('profiles').update(p).eq('id',uid()).select().single().then(chk),
@@ -829,6 +885,8 @@ function demoApi(){
     async resetPassword(){ }, async resendSignup(){ },
     async loginStatus(){ return 0; }, async loginFailed(){ return {left:4, locked:0}; }, async loginSucceeded(){ },
     async updatePassword(){ },
+    async reauth(email, pw){ if(String(pw).length < 6) throw {message:'Invalid login credentials'}; },
+    async signOutOthers(){ },
     async deleteAccount(pw){ if(db.profile.is_super_admin) throw {message:'SUPER_ADMIN'}; if(String(pw).length < 6) throw {message:'BAD_PASSWORD'}; db = seed(); db.session = false; save(); },
     async loadProfile(){ return {...db.profile}; },
     async updateProfile(p){ if(p.nickname && Object.values(db.users).some(u => u.nickname === p.nickname)) throw {code:'23505'}; Object.assign(db.profile, p); save(); return {...db.profile}; },
@@ -1483,9 +1541,14 @@ function pageAccount(){
   return subHead('계정') + `<div class="settings pad">
     <section class="group"><h2>로그인 이메일</h2><div class="menu"><div class="menu-row"><span>${esc(S.session?.user?.email || '')}</span></div></div></section>
     <section class="group"><h2>비밀번호 바꾸기</h2><form class="panel" data-form="changePassword">
-      <div class="field"><label class="label" for="cp-pw">새 비밀번호</label><input id="cp-pw" type="password" required minlength="6" autocomplete="new-password" placeholder="6자 이상"></div>
-      <div class="field"><label class="label" for="cp-pw2">한 번 더</label><input id="cp-pw2" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label class="label" for="cp-cur">지금 비밀번호</label><input id="cp-cur" type="password" required autocomplete="current-password" placeholder="지금 쓰는 비밀번호"></div>
+      <div class="field"><label class="label" for="cp-pw">새 비밀번호</label><input id="cp-pw" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="new-password" placeholder="${PW_HINT}"></div>
+      <div class="field"><label class="label" for="cp-pw2">한 번 더</label><input id="cp-pw2" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="new-password"></div>
+      <span class="hint">바꾸면 이 기기를 뺀 다른 기기에서는 모두 로그아웃돼요.</span>
       <button class="btn btn-strong btn-block" type="submit">비밀번호 바꾸기</button></form></section>
+    <section class="group"><h2>로그인한 기기</h2><div class="panel">
+      <p class="lead" style="font-size:14px;margin:0">잃어버린 휴대폰이나 다른 사람의 기기에 로그인해 둔 적이 있다면, 이 기기만 남기고 모두 로그아웃할 수 있어요.</p>
+      <button class="btn btn-ghost btn-block" type="button" data-act="askSignOutOthers">다른 기기에서 모두 로그아웃</button></div></section>
     <section class="group"><h2>회원 탈퇴</h2>${isSuper()
       ? `<div class="panel"><p class="hint" style="margin:0">총 관리자 계정은 앱에서 탈퇴할 수 없어요.</p></div>`
       : `<form class="panel" data-form="deleteAccount">
@@ -1697,8 +1760,8 @@ function recoveryHtml(){
   return heroHtml(true, false) + `<div class="auth pad">
     <p class="lead"><b>새 비밀번호</b>를 정해주세요.</p>
     <form data-form="newPassword">
-      <div class="field"><label class="label" for="new-pw">새 비밀번호</label><input id="new-pw" type="password" required minlength="6" autocomplete="new-password" placeholder="6자 이상"></div>
-      <div class="field"><label class="label" for="new-pw2">한 번 더</label><input id="new-pw2" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label class="label" for="new-pw">새 비밀번호</label><input id="new-pw" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="new-password" placeholder="${PW_HINT}"></div>
+      <div class="field"><label class="label" for="new-pw2">한 번 더</label><input id="new-pw2" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="new-password"></div>
       ${S.authMsg ? `<p class="msg" role="alert">${esc(S.authMsg.text)}</p>` : ''}
       <button class="btn btn-accent btn-block" type="submit" ${S.busy?'disabled':''}>비밀번호 바꾸기</button>
     </form></div>`;
@@ -1733,8 +1796,8 @@ function authHtml(){
     <div class="seg"><button class="${!signup?'on':''}" data-act="authMode" data-v="login" aria-pressed="${!signup}">로그인</button><button class="${signup?'on':''}" data-act="authMode" data-v="signup" aria-pressed="${signup}">회원가입</button></div>
     <form data-form="auth">
       <div class="field"><label class="label" for="auth-email">이메일</label><input id="auth-email" type="email" required autocomplete="email" placeholder="name@example.com" value="${esc(A.email)}" data-model="auth.email"></div>
-      <div class="field"><label class="label" for="auth-pw">비밀번호</label><input id="auth-pw" type="password" required minlength="6" autocomplete="${signup?'new-password':'current-password'}" placeholder="6자 이상" value="${esc(A.pw)}" data-model="auth.pw"></div>
-      ${signup ? `<div class="field"><label class="label" for="auth-pw2">비밀번호 확인</label><input id="auth-pw2" type="password" required minlength="6" autocomplete="new-password" placeholder="한 번 더 입력" value="${esc(A.pw2 || '')}" data-model="auth.pw2"></div>` : ''}
+      <div class="field"><label class="label" for="auth-pw">비밀번호</label><input id="auth-pw" type="password" required minlength="${signup ? PW_MIN : 6}" maxlength="72" autocomplete="${signup?'new-password':'current-password'}" placeholder="${signup ? PW_HINT : '비밀번호'}" value="${esc(A.pw)}" data-model="auth.pw"></div>
+      ${signup ? `<div class="field"><label class="label" for="auth-pw2">비밀번호 확인</label><input id="auth-pw2" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="new-password" placeholder="한 번 더 입력" value="${esc(A.pw2 || '')}" data-model="auth.pw2"></div>` : ''}
       ${signup ? `<div class="field"><label class="label" for="auth-code">서버 입장 코드</label><input id="auth-code" type="text" class="code-input" required maxlength="12" placeholder="모임에서 받은 코드" autocomplete="off" autocapitalize="characters" value="${esc(A.code)}" data-model="auth.code"></div>` : ''}
       ${S.authMsg ? `<p class="msg ${S.authMsg.ok?'ok':''}" role="alert">${esc(S.authMsg.text)}</p>` : ''}
       <button class="btn btn-accent btn-block" type="submit" ${S.busy?'disabled':''}>${signup ? '가입하기' : '로그인'}</button>
@@ -1842,7 +1905,30 @@ function render(){
     const k = S.scrollToCh; S.scrollToCh = null;
     requestAnimationFrame(() => { const el = app.querySelector(`.grid .ch[data-k="${k}"]`); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('last-read'); setTimeout(() => el.classList.remove('last-read'), 1600); } });
   }
+  const cf = app.querySelector('.confirm'); if(cf) document.documentElement.style.setProperty('--confirm-h', cf.offsetHeight + 'px');
+  syncHistory();
 }
+
+// 뒤로가기(안드로이드 버튼·제스처)는 앱을 나가지 않고 열린 사진 → 시트 → 고른 장 → 하위 화면 순서로 닫아요.
+let navDepth = 0, navSkip = 0;
+function syncHistory(){
+  const d = (S.page ? 1 : 0) + (S.sheet ? 1 : 0) + (S.viewPhoto ? 1 : 0) + (S.sel && S.sel.size ? 1 : 0);
+  try{
+    while(navDepth < d){ navDepth++; history.pushState({revival:navDepth}, ''); }
+    if(navDepth > d){ navSkip++; history.go(d - navDepth); navDepth = d; }
+  }catch(e){}
+}
+window.addEventListener('popstate', e => {
+  if(navSkip > 0){ navSkip--; return; }
+  if(!S.ready) return;
+  if(S.viewPhoto) S.viewPhoto = null;
+  else if(S.sheet) S.sheet = null;
+  else if(S.sel && S.sel.size) S.sel.clear();
+  else if(S.page){ S.page = null; S.cal = null; window.scrollTo(0,0); }
+  else { if(e.state && e.state.revival) history.back(); return; }
+  navDepth = Math.max(0, navDepth - 1);
+  render();
+});
 
 let toastTimer;
 function toast(text){ const t = document.getElementById('toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2800); }
@@ -1863,7 +1949,9 @@ function errMsg(e){
   if(m.includes('already registered')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
   if(m.includes('Email not confirmed')) return '메일함에서 확인 링크를 먼저 눌러주세요. 메일이 없으면 아래에서 다시 보낼 수 있어요.';
   { const sec = m.match(/after (\d+) second/); if(sec) return `${sec[1]}초 뒤에 다시 보낼 수 있어요.`; }
-  if(m.includes('Password should be')) return '비밀번호는 6자 이상으로 정해주세요.';
+  if(m.includes('Password should') || m.includes('weak_password')) return `비밀번호는 ${PW_HINT}로 정해주세요.`;
+  if(/pwned|leaked|known to be|compromised/i.test(m)) return '널리 유출된 적이 있는 비밀번호라 쓸 수 없어요. 다른 비밀번호로 정해주세요.';
+  if(m.includes('reauthentication') || m.includes('reauthenticate')) return '보안을 위해 로그아웃한 뒤 다시 로그인하고 바꿔 주세요.';
   if(m.includes('not authorized') || m.includes('email_address_not_authorized')) return '지금은 이 이메일로 확인 메일을 보낼 수 없어요. 관리자에게 알려주세요.';
   if(m.includes('rate limit')) return '확인 메일을 너무 많이 보냈어요. 잠시 후 다시 해 주세요.';
   if(m.includes('Failed to fetch') || m.includes('NetworkError')) return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
@@ -1957,7 +2045,7 @@ async function switchTo(id){ S.groupId = id; lsSet('groupId', id); S.prayers = [
 const ACT = {
   noop(){},
   retry(){ S.fatal = ''; S.ready = false; start(); },
-  tab(d){ if(d.tab === 'bible'){ S.jumpToLast = true; S.bookId = null; } S.tab = d.tab; S.sheet = null; S.page = null; S.cal = null; S.fixMode = false; S.sel.clear(); render(); window.scrollTo(0,0); loadGroupData().then(render).catch(()=>{}); },
+  tab(d){ const tt = document.getElementById('toast'); if(tt) tt.hidden = true; if(d.tab === 'bible'){ S.jumpToLast = true; S.bookId = null; } S.tab = d.tab; S.sheet = null; S.page = null; S.cal = null; S.fixMode = false; S.sel.clear(); render(); window.scrollTo(0,0); loadGroupData().then(render).catch(()=>{}); },
   prayTab(d){ S.prayTab = d.v; render(); },
   refresh(){ guard(async () => { await loadGroups(); await loadGroupData(); toast('새로 불러왔어요'); }); },
   async demoReset(){ if(!IS_DEMO) return; await API.reset(); S.sel.clear(); S.sheet = null; S.page = null; S.draft = {}; S.groupId = null; S.ready = false; await boot(); toast('체험 데이터를 처음 상태로 되돌렸어요'); },
@@ -2106,6 +2194,7 @@ const ACT = {
   openPlan(){ S.tab = 'me'; S.page = 'plan'; S.draft.plan = null; S.cal = null; S.fixMode = false; S.sel.clear(); render(); window.scrollTo(0,0); },
   inqDelete(d){ const id = Number(d.id); askConfirm('이 문의를 삭제할까요?', '삭제하면 되돌릴 수 없어요. 나중에 다시 볼 수도 있다면 「숨기기」를 써 주세요.', '삭제', async () => { const paths = (S.inboxPhotos?.[id] || []).map(p => p.path); await API.deleteInquiry(id); try{ await API.removeInquiryPhotos(paths); }catch(e){} S.inbox = S.inbox.filter(x => x.id !== id); toast('문의를 삭제했어요'); }); },
   pushOn(){ requestPushFromGesture(); render(); },
+  askSignOutOthers(){ askConfirm('다른 기기에서 모두 로그아웃할까요?', '이 기기는 그대로 로그인돼 있어요. 다른 휴대폰이나 컴퓨터에서는 다시 로그인해야 해요.', '로그아웃', async () => { await API.signOutOthers(); toast('다른 기기에서 모두 로그아웃했어요'); }); },
   pushOff(){ guard(async () => {
     try{ const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if(sub){ await API.removePush(sub.endpoint); await sub.unsubscribe(); } }catch(e){}
     PUSH.state = 'off'; toast('이 기기 알림을 껐어요');
@@ -2211,6 +2300,7 @@ const FORMS = {
         if(signup){
           if(pw !== (document.getElementById('auth-pw2')?.value || '')){ S.authMsg = {text:'두 비밀번호가 서로 달라요. 다시 확인해 주세요.'}; S.draft.auth.pw2 = ''; return; }
           if(!code){ S.authMsg = {text:'서버 입장 코드를 입력해 주세요.'}; return; }
+          { const bad = pwProblem(pw, email); if(bad){ S.authMsg = {text:bad}; return; } }
           if(!(await API.checkCode(code))){ S.authMsg = {text:errMsg({message:'BAD_CODE'})}; return; }
         }
         if(!signup){
@@ -2246,19 +2336,39 @@ const FORMS = {
   },
   newPassword(){
     const a = document.getElementById('new-pw')?.value || '', b = document.getElementById('new-pw2')?.value || '';
-    if(a.length < 6){ S.authMsg = {text:'비밀번호는 6자 이상으로 정해주세요.'}; render(); return; }
+    { const bad = pwProblem(a, S.session?.user?.email); if(bad){ S.authMsg = {text:bad}; render(); return; } }
     if(a !== b){ S.authMsg = {text:'두 비밀번호가 서로 달라요.'}; render(); return; }
     S.authMsg = null;
     guard(async () => {
-      try{ await API.updatePassword(a); S.recovery = false; S.ready = false; render(); await boot(); toast('새 비밀번호로 바꿨어요'); }
+      try{ await API.updatePassword(a); try{ await API.signOutOthers(); }catch(e){} S.recovery = false; S.ready = false; render(); await boot(); toast('새 비밀번호로 바꿨어요. 다른 기기는 모두 로그아웃됐어요'); }
       catch(e){ S.authMsg = {text:errMsg(e)}; }
     });
   },
   changePassword(){
+    const cur = document.getElementById('cp-cur')?.value || '';
     const a = document.getElementById('cp-pw')?.value || '', b = document.getElementById('cp-pw2')?.value || '';
-    if(a.length < 6){ toast('비밀번호는 6자 이상으로 정해주세요'); return; }
+    const email = S.session?.user?.email || '';
+    if(!cur){ toast('지금 비밀번호를 입력해 주세요'); return; }
+    { const bad = pwProblem(a, email); if(bad){ toast(bad); return; } }
     if(a !== b){ toast('두 비밀번호가 서로 달라요'); return; }
-    guard(async () => { await API.updatePassword(a); S.page = null; toast('비밀번호를 바꿨어요'); });
+    if(a === cur){ toast('지금 쓰는 비밀번호와 다른 비밀번호로 정해주세요'); return; }
+    guard(async () => {
+      if(!IS_DEMO){ let wait = 0; try{ wait = Number(await API.loginStatus(email)) || 0; }catch(e){} if(wait > 0){ toast(lockMsg(wait)); return; } }
+      try{ await API.reauth(email, cur); }
+      catch(e){
+        if(String(e?.message||'').includes('Invalid login')){
+          let r = null; if(!IS_DEMO){ try{ r = await API.loginFailed(email); }catch(_){} }
+          const el = document.getElementById('cp-cur'); if(el) el.value = '';
+          toast(r?.locked > 0 ? lockMsg(r.locked) : `지금 비밀번호가 맞지 않아요.${r && r.left < 5 ? ` (남은 기회 ${r.left}번)` : ''}`);
+          return;
+        }
+        throw e;
+      }
+      if(!IS_DEMO) API.loginSucceeded().catch(() => {});
+      await API.updatePassword(a);
+      let others = true; try{ await API.signOutOthers(); }catch(e){ others = false; }
+      S.page = null; toast(others ? '비밀번호를 바꿨어요. 다른 기기는 모두 로그아웃됐어요' : '비밀번호를 바꿨어요');
+    });
   },
   deleteAccount(){
     const pw = document.getElementById('del-pw')?.value || '';
