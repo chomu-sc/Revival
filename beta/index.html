@@ -566,7 +566,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.2-beta.3';
+const APP_VERSION = '1.3.2-beta.4';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -576,9 +576,9 @@ const BOOKS = [...OT.map((b,i)=>({id:i+1,name:b[0],c:b[1],t:'OT'})), ...NT.map((
 const BOOK = Object.fromEntries(BOOKS.map(b=>[b.id,b]));
 const SCOPE_NAME = {OT:'구약', NT:'신약', ALL:'신구약'};
 const LUKE = 42;
-// 대림절 챌린지는 대림절 화면에서 체크한 장(via='advent')만 세요. 이 날짜 전에 읽은 누가복음은 예전 방식대로 모두 들어가요.
-// 실제 앱에 반영할 때 이 날짜와 DB의 advent_legacy_until()을 그 배포일로 함께 바꿔요.
-const ADVENT_LEGACY_UNTIL = '2026-12-05';
+// 대림절 챌린지는 대림절 화면에서 체크한 장(via='advent')만 세요. 이 시각 전에 체크한 누가복음은 예전 방식대로 모두 들어가요.
+// 실제 앱에 반영할 때 이 시각과 DB의 advent_legacy_before()를 그 배포 시각으로 함께 바꿔요.
+const ADVENT_LEGACY_BEFORE = Date.parse('2026-12-04T21:10:00+09:00');
 const ADVENT_WEEKS = ['소망','평화','기쁨','사랑'];
 const ADVENT_TITLES = ['예수님의 탄생 예고','예수님의 탄생','세례 요한의 사역','광야의 시험','제자들을 부르심','제자의 삶과 가르침','믿음과 긍휼','말씀과 믿음','제자의 길','이웃 사랑의 가르침','기도와 참된 복','염려보다 하나님 나라','회개와 하나님 나라','겸손과 제자의 대가','잃은 자를 찾으시는 하나님','청지기의 지혜','감사와 믿음','끈질긴 기도와 겸손','삭개오와 예루살렘','권위에 대한 질문','깨어 있으라는 말씀','최후의 만찬과 기도','십자가에 달리신 예수님','부활하신 예수님'];
 
@@ -776,7 +776,7 @@ function supabaseApi(){
     async loadReadings(){
       const all = [];
       for(let from=0;;from+=1000){
-        const d = chk(await sb.from('readings').select('id,book,chapter,read_on,via').eq('user_id',uid()).order('id').range(from, from+999));
+        const d = chk(await sb.from('readings').select('id,book,chapter,read_on,via,created_at').eq('user_id',uid()).order('id').range(from, from+999));
         all.push(...d); if(d.length < 1000) break;
       }
       return all;
@@ -934,7 +934,7 @@ function demoApi(){
     async deleteAchievement(id){ db.achievements = (db.achievements||[]).filter(a => a.id !== id); save(); },
     async loadGoalHistory(){ return (db.goalHist||[]).slice().sort((a,b) => a.set_on < b.set_on ? -1 : 1); },
     async setDailyGoal(goal){ db.goalHist = (db.goalHist||[]).filter(h => h.set_on !== appToday()); db.goalHist.push({set_on:appToday(), goal}); save(); },
-    async addReadings(list){ const d = appToday(), base = Date.now(); list.forEach((r,i) => db.readings.push({id:base+i, book:r.book, chapter:r.chapter, read_on:d, ...(r.via ? {via:r.via} : {})})); save(); },
+    async addReadings(list){ const d = appToday(), base = Date.now(); list.forEach((r,i) => db.readings.push({id:base+i, book:r.book, chapter:r.chapter, read_on:d, created_at:new Date().toISOString(), ...(r.via ? {via:r.via} : {})})); save(); },
     async deleteReadings(ids){ const set = new Set(ids); db.readings = db.readings.filter(r => !set.has(r.id)); save(); },
     async loadBoard(g){
       if(!canView(g)) throw {message:'NOT_MEMBER'};
@@ -1344,7 +1344,7 @@ function adventDone(a, readings = S.readings){
   const m = new Map();
   for(const r of readings){
     if(Number(r.book) !== LUKE || r.read_on < a.start || r.read_on > a.end) continue;
-    if(r.via !== 'advent' && r.read_on >= ADVENT_LEGACY_UNTIL) continue;
+    if(r.via !== 'advent' && r.created_at && Date.parse(r.created_at) >= ADVENT_LEGACY_BEFORE) continue;
     const c = Number(r.chapter); if(!m.has(c) || r.read_on < m.get(c)) m.set(c, r.read_on);
   }
   return m;
