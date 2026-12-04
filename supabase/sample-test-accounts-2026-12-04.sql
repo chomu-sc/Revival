@@ -5,3 +5,10 @@
 -- 운영 DB에는 마이그레이션 sample_test_accounts_2026_12_04 로 적용됨
 --   auth.users + auth.identities(provider 'email') 추가 → handle_new_user가 profiles 행을 만듦
 --   → profiles.nickname 설정 → group_members에 「테스트」 서버로 추가
+
+-- 샘플 데이터 (마이그레이션 sample_test_data_2026_12_04, 「테스트」 서버, 모두 가상 내용)
+--   테스트1: 기도제목 4 (진행 중 2 · 곧 마감 1 · 응답 O 1), 함께 기도 2, 읽은 장 17 (창세기 1–12, 마태복음 1–5, 누가복음 없음)
+--   테스트2: 기도제목 4 (진행 중 1 · 응답 WAIT·HISWAY · 기간 끝난 미응답 1), 함께 기도 5,
+--           읽은 장 31 (창세기 1–20, 시편 1–8, 대림절 화면에서 누가복음 1–3장)
+--   넣는 동안만 prayers_notify_new·prayers_fix_created·prayer_marks_check·readings_check 트리거를 끄고, 같은 트랜잭션 안에서 다시 켬
+--   (새 기도제목 알림이 「테스트」 서버 사람들에게 가지 않게, 지난 날짜로 넣을 수 있게)
