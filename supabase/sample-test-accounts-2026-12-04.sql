@@ -1,0 +1,7 @@
+-- 기도와 말씀 · 시험용 가상 계정 (2026-12-04, 총 관리자 요청으로 만듦)
+-- test1@test (별명 테스트1), test2@test (별명 테스트2) · 「테스트」 서버 멤버 · 이메일 인증 완료 상태
+-- 비밀번호는 저장소에 남기지 않아요. 총 관리자가 알고 있어요.
+-- 실제 사람의 계정이 아니라 테스트용이에요. 실제 사람의 기록은 건드리지 않았어요.
+-- 운영 DB에는 마이그레이션 sample_test_accounts_2026_12_04 로 적용됨
+--   auth.users + auth.identities(provider 'email') 추가 → handle_new_user가 profiles 행을 만듦
+--   → profiles.nickname 설정 → group_members에 「테스트」 서버로 추가
