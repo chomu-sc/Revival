@@ -566,7 +566,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.2';
+const APP_VERSION = '1.3.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -990,7 +990,7 @@ const I = {
   check: s => ic('<path d="M20 6 9 17l-5-5"/>',s), clock: s => ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',s),
   plus: s => ic('<path d="M12 5v14M5 12h14"/>',s), x: s => ic('<path d="M6 6l12 12M18 6 6 18"/>',s),
   user: s => ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',s),
-  hands: s => ic('<path d="M7 11V5a2 2 0 0 1 4 0v6"/><path d="M11 9a2 2 0 0 1 4 0v2"/><path d="M7 11c-2 1-3 3-2 5l2 3a4 4 0 0 0 3 2h4a4 4 0 0 0 4-4v-6"/>',s),
+  hands: s => ic('<path d="M12 18V5a2 2 0 0 0-4 0v6l-3 3.6a2 2 0 0 0-.4 1.7L5.5 20h4l2.5-2"/><path d="M12 18V5a2 2 0 0 1 4 0v6l3 3.6a2 2 0 0 1 .4 1.7L18.5 20h-4L12 18"/>',s),
   book: s => ic('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',s),
   box: s => ic('<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',s),
   lock: s => ic('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',s),
