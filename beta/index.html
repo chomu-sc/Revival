@@ -566,7 +566,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.4-beta.1';
+const APP_VERSION = '1.3.4-beta.2';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -927,7 +927,7 @@ function demoApi(){
     },
     async answerPrayer(id,o){ Object.assign(db.prayers.find(x => x.id === id), o, {answered_at: o.answer ? new Date().toISOString() : null}); save(); },
     async setAnswerPublic(id,v){ db.prayers.find(x => x.id === id).answer_public = v; save(); },
-    async editPrayer(id,o){ const p = db.prayers.find(x => x.id === id && x.user_id === ME); if(!p) deny(); Object.assign(p, o); save(); },
+    async editPrayer(id,o){ const p = db.prayers.find(x => x.id === id && x.user_id === ME); if(!p) deny(); if(p.answer || new Date(p.ends_at) <= Date.now()) throw {message:'PRAYER_CLOSED'}; Object.assign(p, o); save(); },
     async deletePrayer(id){ db.prayers = db.prayers.filter(x => x.id !== id); db.marks = db.marks.filter(m => m.id !== id); save(); },
     async modDelete(id){ const p = db.prayers.find(x => x.id === id); if(!p) return; if(!(p.user_id === ME || canMod(p.group_id))) deny(); return this.deletePrayer(id); },
     async loadReadings(){ return db.readings.slice(); },
@@ -1088,8 +1088,8 @@ function prayerCard(p){
     foot += `<div class="row-actions">
       <button class="btn btn-sm ${!p.answer && !active ? 'btn-strong' : 'btn-ghost'}" data-act="openAnswer" data-id="${p.id}">${answerLabel}</button>
       ${ARCHIVED.includes(p.answer) ? `<span class="pill muted">${p.answer_public ? I.globe(13)+'보관함에 공개' : I.lock(13)+'나만 보기'}</span>` : ''}
-      <button class="btn btn-sm btn-ghost" style="margin-left:auto" data-act="openEdit" data-id="${p.id}">수정</button>
-      <button class="btn btn-sm btn-ghost" data-act="askDelete" data-id="${p.id}">삭제</button></div>`;
+      ${active ? `<button class="btn btn-sm btn-ghost" style="margin-left:auto" data-act="openEdit" data-id="${p.id}">수정</button>` : ''}
+      <button class="btn btn-sm btn-ghost" ${active ? '' : 'style="margin-left:auto" '}data-act="askDelete" data-id="${p.id}">삭제</button></div>`;
   }
   return `<article class="card">
     <div class="card-top">${whoHtml(p, rel(p.created_at))}${p.answer ? ansBadge(p.answer) : ddayPill(p.ends_at)}</div>
@@ -2124,6 +2124,7 @@ const ACT = {
   },
   openEdit(d){
     const p = S.prayers.find(x => x.id == d.id); if(!p || !p.is_mine) return;
+    if(p.answer || new Date(p.ends_at) <= Date.now()){ toast('기간이 끝난 기도제목은 고칠 수 없어요'); return; }
     S.draft.edit = {id:p.id, text:p.content || '', anon:!!p.is_anonymous}; S.sheet = {type:'edit'}; render();
     setTimeout(() => document.getElementById('edit-text')?.focus(), 50);
   },
@@ -2131,6 +2132,8 @@ const ACT = {
   submitEdit(){
     const e = S.draft.edit, text = e.text.trim();
     if(!text){ toast('기도제목을 적어주세요'); return; }
+    const p = S.prayers.find(x => x.id === e.id);
+    if(!p || p.answer || new Date(p.ends_at) <= Date.now()){ S.draft.edit = null; S.sheet = null; render(); toast('기간이 끝난 기도제목은 고칠 수 없어요'); return; }
     guard(async () => {
       await API.editPrayer(e.id, {content:text, is_anonymous:e.anon});
       S.draft.edit = null; S.sheet = null; await loadGroupData(); toast('기도제목을 고쳤어요');
