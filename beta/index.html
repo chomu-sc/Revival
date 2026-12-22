@@ -566,7 +566,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.4-beta.2';
+const APP_VERSION = '1.3.4-beta.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -1874,10 +1874,7 @@ function sheetHtml(){
     const e = S.draft.edit;
     body = `<div class="sheet-head"><h2>기도제목 수정</h2><button class="icon-btn" data-act="close" aria-label="닫기">${I.x(22)}</button></div>
       <div class="field"><label class="label" for="edit-text">기도제목</label><textarea id="edit-text" maxlength="500" data-model="edit.text" placeholder="함께 기도해 주었으면 하는 내용을 적어주세요">${esc(e.text)}</textarea></div>
-      <fieldset class="field"><legend class="label" style="margin-bottom:8px">어떻게 보일까요?</legend><div class="choice-grid">
-        <button type="button" class="choice ${!e.anon?'on':''}" data-act="editAnon" data-v="0" aria-pressed="${!e.anon}"><small>별명으로</small><strong>${esc(S.profile.nickname)}</strong></button>
-        <button type="button" class="choice ${e.anon?'on':''}" data-act="editAnon" data-v="1" aria-pressed="${e.anon}"><small>이름 숨기기</small><strong>익명</strong></button></div></fieldset>
-      <span class="hint">함께 기도한 횟수와 마감 날짜는 그대로 남아요.</span>
+      <span class="hint">별명·익명, 함께 기도한 횟수와 마감 날짜는 그대로 남아요.</span>
       <button class="btn btn-accent btn-block" data-act="submitEdit" ${S.busy?'disabled':''}>저장</button>`;
   } else if(t === 'answer'){
     const a = S.draft.answer, p = S.prayers.find(x => x.id === a.id);
@@ -2125,17 +2122,16 @@ const ACT = {
   openEdit(d){
     const p = S.prayers.find(x => x.id == d.id); if(!p || !p.is_mine) return;
     if(p.answer || new Date(p.ends_at) <= Date.now()){ toast('기간이 끝난 기도제목은 고칠 수 없어요'); return; }
-    S.draft.edit = {id:p.id, text:p.content || '', anon:!!p.is_anonymous}; S.sheet = {type:'edit'}; render();
+    S.draft.edit = {id:p.id, text:p.content || ''}; S.sheet = {type:'edit'}; render();
     setTimeout(() => document.getElementById('edit-text')?.focus(), 50);
   },
-  editAnon(d){ S.draft.edit.anon = d.v === '1'; render(); },
   submitEdit(){
     const e = S.draft.edit, text = e.text.trim();
     if(!text){ toast('기도제목을 적어주세요'); return; }
     const p = S.prayers.find(x => x.id === e.id);
     if(!p || p.answer || new Date(p.ends_at) <= Date.now()){ S.draft.edit = null; S.sheet = null; render(); toast('기간이 끝난 기도제목은 고칠 수 없어요'); return; }
     guard(async () => {
-      await API.editPrayer(e.id, {content:text, is_anonymous:e.anon});
+      await API.editPrayer(e.id, {content:text});
       S.draft.edit = null; S.sheet = null; await loadGroupData(); toast('기도제목을 고쳤어요');
     });
   },
