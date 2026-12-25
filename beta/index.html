@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoqunsxucnexolzhktx.supabase.co wss://wmoqunsxucnexolzhktx.supabase.co; img-src 'self' data: blob: https://wmoqunsxucnexolzhktx.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#F3F6FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6F4F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1222" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="말씀 테스트">
@@ -24,17 +24,17 @@
 <style>
 /* Layout: one phone-width column (max 480px). Sunrise/night hill hero on the prayer tab, fixed bottom nav, bottom sheets for writing. */
 :root{
-  --bg:#F3F6FA; --surface:#FFFFFF; --line:#E2E7EF; --fg:#17203A; --muted:#475166; --faint:#667085;
-  --chip-line:#D3DAE6; --soft:#EEF2F8; --accent:#2D58C8; --accent-ink:#1C3E93; --accent-tint:#E6EDFA;
-  --on-accent:#FFFFFF; --strong:#1C2748; --on-strong:#FFFFFF; --warn:#B4461B; --warn-tint:#FCEBE3;
-  --bar:#9DB6EE; --target:#D2561A; --scrim:rgba(15,20,40,.45); --shadow:rgba(28,39,72,.16);
+  --bg:#F6F4F0; --surface:#FFFFFF; --line:#E9E3DA; --fg:#1F1B16; --muted:#5A5148; --faint:#766C63;
+  --chip-line:#DCD3C7; --soft:#F3EEE7; --accent:#B44016; --accent-ink:#8C300F; --accent-tint:#FBECE3;
+  --on-accent:#FFFFFF; --strong:#2A2620; --on-strong:#FFFFFF; --warn:#C2302C; --warn-tint:#FCE9E7;
+  --bar:#F1B999; --target:#2A2620; --scrim:rgba(30,22,14,.45); --shadow:rgba(60,40,20,.16);
   --o-bg:#E8EDFB; --o-fg:#1E3F9E; --x-bg:#EEEFF3; --x-fg:#3F4452; --w-bg:#DFF0F5; --w-fg:#14596B; --h-bg:#FCEBDD; --h-fg:#8A3D0B;
   --day:block; --night:none; --day-op:1; --night-op:0; --hero-ink:#2A2620; --brush-ink:#22201A; --brush-accent:#B44016;
   --adv:#6B3FA0; --on-adv:#FFFFFF; --adv-tint:#F1EAF8; --adv-ink:#55308A; --adv-bar:#C3A8E6;
   --tree:#1F3A5C; --tree-star:#D2504A;
   --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --lift:0 1px 2px rgba(28,39,72,.04),0 6px 18px rgba(28,39,72,.06); --nav-bg:rgba(255,255,255,.86);
-  --pop:#1C2748; --on-pop:#FFFFFF;
+  --lift:0 1px 2px rgba(60,40,20,.04),0 6px 18px rgba(60,40,20,.06); --nav-bg:rgba(255,255,255,.86);
+  --pop:#2A2620; --on-pop:#FFFFFF;
   /* Season colour (Advent purple) lives only in --adv*; everyday action colour is --accent alone. */
   --brush:'Nanum Brush Script','Noto Sans KR',cursive; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   --brush-day:#2A2620; --brush-night:#F3EBD2; --alert:#CE2C31; --on-alert:#FFF8F7;
@@ -574,7 +574,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.7';
+const APP_VERSION = '1.3.8-beta.1';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
