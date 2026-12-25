@@ -31,7 +31,7 @@
   --o-bg:#E8EDFB; --o-fg:#1E3F9E; --x-bg:#EEEFF3; --x-fg:#3F4452; --w-bg:#DFF0F5; --w-fg:#14596B; --h-bg:#FCEBDD; --h-fg:#8A3D0B;
   --day:block; --night:none; --day-op:1; --night-op:0; --hero-ink:#2A2620; --brush-ink:#22201A; --brush-accent:#B44016;
   --adv:#6B3FA0; --on-adv:#FFFFFF; --adv-tint:#F1EAF8; --adv-ink:#55308A; --adv-bar:#C3A8E6;
-  --tree:#1F3A5C; --tree-star:#D2504A;
+  --tree:#B44016; --tree-star:#E8A23A;
   --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --lift:0 1px 2px rgba(28,39,72,.04),0 6px 18px rgba(28,39,72,.06); --nav-bg:rgba(255,255,255,.86);
   --pop:#1C2748; --on-pop:#FFFFFF;
@@ -574,7 +574,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.7';
+const APP_VERSION = '1.3.8-beta.1';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
