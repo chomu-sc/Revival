@@ -9,7 +9,7 @@
 
 ### 절대 하지 않는 것
 - **다른 사용자의 기록을 보지 않아요.** 운영 DB에서 사용자 데이터가 담긴 행을 조회(`select`)하지 않아요.
-  - 해당 테이블: `profiles`, `group_members`, `prayers`, `prayer_marks`, `readings`, `plan_achievements`, `daily_goal_history`, `reminders`, `notify_prefs`, `push_subscriptions`, `inquiries`, `inquiry_photos`, `inquiry_hidden`, `inquiry_reads`, `inquiry_notified`, `login_attempts`, 그리고 `auth.users`를 포함한 `auth` 스키마 전체와 Storage의 `inquiry-photos` 파일
+  - 해당 테이블: `profiles`, `group_members`, `prayers`, `prayer_marks`, `readings`, `plan_achievements`, `daily_goal_history`, `reminders`, `notify_prefs`, `push_subscriptions`, `inquiries`, `inquiry_photos`, `inquiry_hidden`, `inquiry_reads`, `inquiry_notified`, `login_attempts`, `plan_resolutions`(나에게 쓰는 한 줄), 그리고 `auth.users`를 포함한 `auth` 스키마 전체와 Storage의 `inquiry-photos` 파일
   - 새로 생기는 테이블도 사용자가 만든 데이터가 들어 있으면 똑같이 다뤄요. 예: 대림절 챌린지 기록
 - **다른 사용자의 기록을 고치거나 지우지 않아요.** `insert`, `update`, `delete`, `truncate`로 사용자 행을 건드리지 않아요.
 - **내보내지 않아요.** 사용자 데이터를 파일, 로그, 스크린샷, 커밋, PR, 이슈, 채팅, 외부 서비스로 옮기지 않아요.

@@ -503,6 +503,10 @@ button.server-btn{cursor:pointer}
 .ny-goal .lead{margin:0;font-size:15px;line-height:1.65;text-align:center}
 .ny-goal .link-btn{align-self:center;font-size:13px;color:var(--accent-ink)}
 .ny-goal + .btn-row{margin-top:4px}
+.ny-goal + .btn{margin-top:4px}
+.ny-goal .field .hint{margin-top:2px}
+.ny-note{margin:0;padding:18px 16px;border-radius:16px;background:var(--accent-tint);color:var(--fg);font-size:17px;font-weight:700;line-height:1.6;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.ny-goal .center{text-align:center}
 .nowrap{white-space:nowrap}
 .bible-seg button{white-space:nowrap;padding-inline:2px;font-size:clamp(12px,3.6vw,14px)}
 .adv-nudge{display:flex;align-items:center;gap:8px;width:100%;border:none;border-radius:12px;padding:10px 12px;background:var(--adv-tint);color:var(--adv-ink);font-size:13px;font-weight:700;text-align:left;min-height:44px}
@@ -580,7 +584,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.9-beta.2';
+const APP_VERSION = '1.3.9-beta.3';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -677,6 +681,7 @@ function completionDate(profile, readings){
 async function loadRecords(){
   try{ const [a,h] = await Promise.all([API.loadAchievements(), API.loadGoalHistory()]); S.achievements = a || []; S.goalHist = h || []; }
   catch(e){ S.achievements = S.achievements || []; S.goalHist = S.goalHist || []; }
+  try{ S.resolution = await API.loadResolution(Number(appToday().slice(0,4))) || null; }catch(e){ S.resolution = null; }
   if(Number(S.profile?.plan_daily) > 0 && !S.goalHist.length){ try{ await API.setDailyGoal(Number(S.profile.plan_daily)); S.goalHist = await API.loadGoalHistory() || []; }catch(e){} }
 }
 async function syncAchievement(){
@@ -803,6 +808,8 @@ function supabaseApi(){
     addAchievement: o => sb.from('plan_achievements').upsert({...o, user_id:uid()}, {onConflict:'user_id,plan_start,plan_end,plan_times,books_key', ignoreDuplicates:true}).then(chk),
     deleteAchievement: id => sb.from('plan_achievements').delete().eq('id', id).then(chk),
     loadGoalHistory: () => sb.from('daily_goal_history').select('set_on,goal').order('set_on').then(chk),
+    loadResolution: y => sb.from('plan_resolutions').select('year,note,created_at').eq('user_id',uid()).eq('year',y).maybeSingle().then(chk),
+    saveResolution: (y, note) => (note ? sb.from('plan_resolutions').upsert({user_id:uid(), year:y, note, updated_at:new Date().toISOString()}, {onConflict:'user_id,year'}) : sb.from('plan_resolutions').delete().eq('user_id',uid()).eq('year',y)).then(chk),
     setDailyGoal: goal => sb.from('daily_goal_history').upsert({user_id:uid(), set_on:appToday(), goal}, {onConflict:'user_id,set_on'}).then(chk),
     sendInquiry: o => sb.from('inquiries').insert(o).select('id').single().then(chk),
     async uploadInquiryPhotos(inquiryId, blobs){
@@ -949,6 +956,8 @@ function demoApi(){
     async addAchievement(o){ db.achievements = db.achievements || []; if(!db.achievements.some(a => a.plan_start===o.plan_start && a.plan_end===o.plan_end && a.plan_times===o.plan_times && a.books_key===o.books_key)) db.achievements.push({id:Date.now(), ...o}); save(); },
     async deleteAchievement(id){ db.achievements = (db.achievements||[]).filter(a => a.id !== id); save(); },
     async loadGoalHistory(){ return (db.goalHist||[]).slice().sort((a,b) => a.set_on < b.set_on ? -1 : 1); },
+    async loadResolution(y){ return (db.resolutions||{})[y] || null; },
+    async saveResolution(y, note){ db.resolutions = db.resolutions || {}; if(note) db.resolutions[y] = {year:y, note, created_at:(db.resolutions[y]?.created_at || new Date().toISOString())}; else delete db.resolutions[y]; save(); },
     async setDailyGoal(goal){ db.goalHist = (db.goalHist||[]).filter(h => h.set_on !== appToday()); db.goalHist.push({set_on:appToday(), goal}); save(); },
     async addReadings(list){ const d = appToday(), base = Date.now(); list.forEach((r,i) => db.readings.push({id:base+i, book:r.book, chapter:r.chapter, read_on:d, created_at:new Date().toISOString(), ...(r.via ? {via:r.via} : {})})); save(); },
     async deleteReadings(ids){ const set = new Set(ids); db.readings = db.readings.filter(r => !set.has(r.id)); save(); },
@@ -1629,6 +1638,7 @@ function pagePlan(){
     S.draft.plan = {start:p.plan_start, end:p.plan_end, scope: custom ? 'BOOKS' : p.plan_scope, times:p.plan_times, books: custom ? p.plan_books.map(Number) : [], daily: Number(p.plan_daily) || 0};
   }
   const d = S.draft.plan;
+  if(d.note === undefined) d.note = S.resolution?.note || '';
   const draftSet = d.scope === 'BOOKS' ? new Set(d.books) : planBookSet({plan_scope:d.scope});
   const total = BOOKS.filter(b => draftSet.has(b.id)).reduce((a,b) => a + b.c, 0) * d.times;
   const span = d.end >= d.start ? daysBetween(d.start, d.end) + 1 : 0;
@@ -1646,6 +1656,9 @@ function pagePlan(){
       <div class="between"><span class="label">통독 횟수</span><div class="stepper"><button data-act="planTimes" data-v="-1" aria-label="줄이기">−</button><b class="num">${d.times}회</b><button data-act="planTimes" data-v="1" aria-label="늘리기">+</button></div></div>
       <div class="between"><div style="display:flex;flex-direction:column;gap:2px"><span class="label">하루 목표</span><span class="hint">하루에 읽을 장 수를 정해요</span></div><div class="stepper"><button data-act="planDaily" data-v="-1" aria-label="줄이기">−</button><b class="num">${d.daily ? d.daily+'장' : '없음'}</b><button data-act="planDaily" data-v="1" aria-label="늘리기">+</button></div></div>
       <div class="calc num">${!total ? '읽을 성경을 한 권 이상 골라주세요' : !span ? '종료일이 시작일보다 늦어야 해요' : `${total.toLocaleString('ko-KR')}장 · ${span}일 → 기간 안에 끝내려면 하루 약 <b>${ceil1(total/span)}장</b>${d.daily ? `<br>하루 ${d.daily}장씩 읽으면 약 <b>${Math.ceil(total/d.daily)}일</b> 걸려요` : ''}`}</div>
+      <div class="field"><label class="label" for="plan-note">${appToday().slice(0,4)}년 나에게 쓰는 한 줄 <span class="hint">(선택)</span></label>
+        <input id="plan-note" type="text" maxlength="${NOTE_MAX}" data-model="plan.note" placeholder="올해의 다짐을 한 줄로 적어 보세요" value="${esc(d.note || '')}" autocomplete="off">
+        <span class="hint">나만 볼 수 있어요. 절반을 읽었을 때와 12월에 다시 보여 드려요.</span></div>
       <button class="btn btn-strong btn-block" data-act="savePlan">저장</button></section></div>`;
 }
 function bookPickHtml(sel){
@@ -1932,13 +1945,25 @@ function sheetHtml(){
       <div class="field"><span class="label">범위</span><div class="seg three">${[['OT','구약'],['NT','신약'],['ALL','신구약']].map(([s,l]) => `<button class="${n.scope===s?'on':''}" data-act="nyScope" data-v="${s}" aria-pressed="${n.scope===s}">${l}</button>`).join('')}</div></div>
       <div class="between"><span class="label">통독 횟수</span><div class="stepper"><button data-act="nyTimes" data-v="-1" aria-label="줄이기">−</button><b class="num">${n.times}회</b><button data-act="nyTimes" data-v="1" aria-label="늘리기">+</button></div></div>
       <div class="calc num">${total.toLocaleString('ko-KR')}장 · ${span}일 → 하루 약 <b>${ceil1(total/span)}장</b></div>
+      <div class="field"><label class="label" for="ny-note">나에게 쓰는 한 줄 <span class="hint">(선택)</span></label>
+        <input id="ny-note" type="text" maxlength="${NOTE_MAX}" data-model="ny.note" placeholder="올해의 다짐을 한 줄로 적어 보세요" value="${esc(n.note || '')}" autocomplete="off">
+        <span class="hint">나만 볼 수 있어요. 절반을 읽었을 때와 12월에 다시 보여 드려요.</span></div>
       <button class="btn btn-strong btn-block" data-act="nySave" ${S.busy?'disabled':''}>이 목표로 시작하기</button>
       <button type="button" class="link-btn" data-act="nyMore">읽을 권이나 하루 목표까지 자세히 정하기</button></div>
       <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="nyOff">다시 보지 않기</button><button class="btn btn-ghost btn-block" data-act="close">닫기</button></div>`;
+  } else if(t === 'resolution'){
+    const r = S.sheet;
+    const eyebrow = r.preview ? '미리보기' : r.kind === 'end' ? '한 해를 마무리하며' : '목표의 절반을 읽었어요';
+    const lead = r.preview ? '진행률 50%를 넘긴 뒤와 12월에 앱을 열면 이렇게 다시 보여 드려요.' : r.kind === 'end' ? '올해 처음 적은 마음을 다시 꺼내 봐요.' : '여기까지 잘 걸어왔어요. 처음 적은 마음을 다시 꺼내 봐요.';
+    body = `<div class="ny-goal"><span class="eyebrow">${eyebrow}</span><h2>${r.year}년 나에게 쓴 한 줄</h2>
+      <p class="lead">${lead}</p><p class="ny-note">${esc(r.note)}</p>
+      ${r.on ? `<span class="hint center">${md(r.on)}에 적었어요</span>` : ''}</div>
+      <button class="btn btn-strong btn-block" data-act="close">닫기</button>`;
   } else if(t === 'confirm'){
     body = `<div class="sheet-head"><h2>${S.sheet.title}</h2></div><p class="lead">${S.sheet.text}</p>
       <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="close">취소</button><button class="btn btn-danger btn-block" data-act="confirmYes" ${S.busy?'disabled':''}>${S.sheet.yes}</button></div>`;
   }
+  if(t === 'resolution') return `<div class="scrim center" data-act="close"><div class="sheet dialog" role="dialog" aria-modal="true" aria-label="나에게 쓴 한 줄" data-act="noop">${body}</div></div>`;
   if(t === 'newYearGoal') return `<div class="scrim center" data-act="close"><div class="sheet dialog" role="dialog" aria-modal="true" aria-label="${NY_GOAL_YEAR}년 통독 목표 정하기" data-act="noop">${body}</div></div>`;
   if(t === 'adventIntro') return `<div class="scrim center" data-act="close"><div class="sheet dialog" role="dialog" aria-modal="true" aria-label="대림절이란?" data-act="noop">${body}</div></div>`;
   return `<div class="scrim" data-act="close"><div class="sheet pad" role="dialog" aria-modal="true" data-act="noop"><span class="grabber"></span>${body}</div></div>`;
@@ -1959,8 +1984,32 @@ function newYearGoalDue(){
 function openNewYearGoal(){
   const p = S.profile, custom = Array.isArray(p.plan_books) && p.plan_books.length;
   S.nyGoalShown = true;
-  S.draft.ny = {scope: custom ? 'ALL' : (p.plan_scope || 'ALL'), times: Number(p.plan_times) || 1};
+  S.draft.ny = {scope: custom ? 'ALL' : (p.plan_scope || 'ALL'), times: Number(p.plan_times) || 1, note: ''};
   S.sheet = {type:'newYearGoal'};
+}
+/* ─── 나에게 쓰는 한 줄: 본인만 봐요. 진행률 50%를 넘긴 뒤, 그리고 12월에 앱을 열면 한 번씩 다시 보여줘요 ─── */
+const NOTE_MAX = 60;
+function resolutionDue(){
+  const r = S.resolution, p = S.profile;
+  if(!r || !r.note || !p) return null;
+  const y = String(r.year), today = appToday(), base = `resShown:${p.id}:${y}`;
+  if(today.slice(0,4) !== y) return null;
+  if(today >= `${y}-12-01`) return lsGet(base + ':end') === '1' ? null : 'end';
+  if(String(p.plan_start).slice(0,4) !== y || lsGet(base + ':half') === '1') return null;
+  const pr = computeProgress(p, S.readings || []);
+  return pr.total && pr.pct >= 50 ? 'half' : null;
+}
+function openResolution(kind){
+  const r = S.resolution, base = `resShown:${S.profile.id}:${r.year}`;
+  lsSet(base + ':half', '1'); if(kind === 'end') lsSet(base + ':end', '1');
+  S.sheet = {type:'resolution', kind, year:r.year, note:r.note, on: r.created_at ? kstDate(r.created_at) : null};
+}
+async function saveResolutionIfChanged(note){
+  if(note === undefined) return;
+  const y = Number(appToday().slice(0,4)), v = String(note || '').trim().slice(0, NOTE_MAX);
+  if(v === (S.resolution?.note || '')) return;
+  try{ await API.saveResolution(y, v); S.resolution = await API.loadResolution(y) || null; }
+  catch(e){ toast('나에게 쓰는 한 줄은 저장하지 못했어요. 잠시 뒤 다시 해 주세요'); }
 }
 function askConfirm(title, text, yes, run){ S.sheet = {type:'confirm', title, text, yes, run}; render(); }
 
@@ -2103,6 +2152,7 @@ async function boot(){
   routeHash();
   if(location.hash){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
   if(!S.sheet && newYearGoalDue()) openNewYearGoal();
+  else if(!S.sheet){ const k = resolutionDue(); if(k) openResolution(k); }
   S.ready = true; render();
 }
 async function start(){
@@ -2209,11 +2259,12 @@ const ACT = {
   nyScope(d){ if(!S.draft.ny) return; S.draft.ny.scope = d.v; render(); },
   nyTimes(d){ if(!S.draft.ny) return; S.draft.ny.times = Math.min(10, Math.max(1, S.draft.ny.times + Number(d.v))); render(); },
   nySave(){ const y = NY_GOAL_YEAR, n = S.draft.ny; if(!n) return;
-    if(nyGoalPreview()){ toast('미리보기라 저장은 1월 1일부터 돼요'); return; }
-    S.draft.plan = {start:`${y}-01-01`, end:`${y}-12-31`, scope:n.scope, times:n.times, books:[], daily: Number(S.profile.plan_daily) || 0};
+    if(nyGoalPreview()){ const note = String(n.note || '').trim(); toast('미리보기라 저장은 1월 1일부터 돼요');
+      if(note){ S.draft.ny = null; S.sheet = {type:'resolution', preview:true, kind:'half', year:y, note, on:`${y}-01-01`}; render(); } return; }
+    S.draft.plan = {start:`${y}-01-01`, end:`${y}-12-31`, scope:n.scope, times:n.times, books:[], daily: Number(S.profile.plan_daily) || 0, note: n.note || ''};
     S.sheet = null; S.draft.ny = null; ACT.savePlan(); },
   nyMore(){ const y = NY_GOAL_YEAR, n = S.draft.ny || {scope:'ALL', times:1}; S.sheet = null; S.draft.ny = null; ACT.openPlan();
-    S.draft.plan = {start:`${y}-01-01`, end:`${y}-12-31`, scope:n.scope, times:n.times, books:[], daily: Number(S.profile.plan_daily) || 0}; render(); },
+    S.draft.plan = {start:`${y}-01-01`, end:`${y}-12-31`, scope:n.scope, times:n.times, books:[], daily: Number(S.profile.plan_daily) || 0, note: n.note || ''}; render(); },
   nyOff(){ if(S.profile) lsSet(nyGoalOffKey(), String(NY_GOAL_YEAR)); S.sheet = null; S.draft.ny = null; render(); },
   adventIntroOff(){ lsSet('adventIntroOff', String(adventInfo().y)); S.sheet = null; render(); },
   adventDoor(d){
@@ -2335,6 +2386,7 @@ const ACT = {
     }
     guard(async () => { const prevDaily = Number(S.profile.plan_daily) || 0; S.profile = await API.updateProfile({plan_start:d.start, plan_end:d.end, plan_scope:scope, plan_books:books, plan_times:d.times, plan_daily: d.daily || null});
       if((d.daily || 0) !== prevDaily){ try{ await API.setDailyGoal(d.daily || null); }catch(e){} }
+      await saveResolutionIfChanged(d.note);
       await loadRecords(); syncAchievement(); S.testament = null; S.bookId = null; S.page = null; S.cal = null; await loadGroupData(); toast('통독 목표를 저장했어요'); });
   },
   async copyShare(){ const ok = await copyText(`${SHARE_TEXT}\n${SHARE_URL}`); toast(ok ? '링크를 복사했어요. 원하는 곳에 붙여 넣어 주세요' : '복사하지 못했어요. 주소를 길게 눌러 복사해 주세요'); },
