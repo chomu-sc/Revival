@@ -202,7 +202,7 @@ h1,h2,h3{text-wrap:balance}
 .field{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;border:none;min-width:0}
 .label{font-size:13px;font-weight:700;color:var(--muted);padding:0}
 .hint{font-size:12px;color:var(--faint);line-height:1.5}
-textarea,input[type=text],input[type=email],input[type=password],input[type=date]{width:100%;box-sizing:border-box;border:1.5px solid var(--chip-line);background:var(--bg);color:var(--fg);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px}
+textarea,input[type=text],input[type=email],input[type=password],input[type=date],input[type=datetime-local]{width:100%;box-sizing:border-box;border:1.5px solid var(--chip-line);background:var(--bg);color:var(--fg);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px}
 textarea{min-height:140px;resize:vertical;line-height:1.6}
 textarea:focus,input:focus{border-color:var(--accent);outline:none}
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -507,6 +507,9 @@ button.server-btn{cursor:pointer}
 .ny-goal .field .hint{margin-top:2px}
 .ny-note{margin:0;padding:18px 16px;border-radius:16px;background:var(--accent-tint);color:var(--fg);font-size:17px;font-weight:700;line-height:1.6;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .ny-goal .center{text-align:center}
+.dev-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;line-height:1.5}
+.dev-kv dt{color:var(--muted)}
+.dev-kv dd{margin:0;color:var(--fg);overflow-wrap:anywhere}
 .nowrap{white-space:nowrap}
 .bible-seg button{white-space:nowrap;padding-inline:2px;font-size:clamp(12px,3.6vw,14px)}
 .adv-nudge{display:flex;align-items:center;gap:8px;width:100%;border:none;border-radius:12px;padding:10px 12px;background:var(--adv-tint);color:var(--adv-ink);font-size:13px;font-weight:700;text-align:left;min-height:44px}
@@ -584,7 +587,7 @@ const IS_BETA = /\/beta\//.test(location.pathname);
 const LS_PREFIX = IS_BETA ? 'beta:' : '';
 if(IS_BETA) document.title = '기도와 말씀 (테스트)';
 if(IS_BETA) document.addEventListener('DOMContentLoaded', () => document.body.insertAdjacentHTML('beforeend', '<div class="beta-badge">테스트 앱</div>'));
-const APP_VERSION = '1.3.9-beta.4';
+const APP_VERSION = '1.3.9-beta.6';
 const VAPID_PUBLIC_KEY = 'BLz9DiikcvYAmY3cCamXcZpet5gv1s4eKe3ieIOAO95VRYIWu0AaZ63Bvj_gfM6av-RNrgcDdTo1IJff2OY1168';
 
 /* ─── 성경 ─── */
@@ -607,7 +610,12 @@ const WD = ['일','월','화','수','목','금','토'];
 const THEME_NAME = {system:'시스템 설정 따르기', light:'라이트 (해 뜬 동산)', dark:'다크 (밤의 동산)'};
 
 /* ─── 날짜: 하루는 한국 시간 새벽 3시에 바뀌어요 ─── */
-const appToday = (t=Date.now()) => new Date(t + 6*HOUR).toISOString().slice(0,10);
+/* ─── 개발자 도구 값 (테스트 앱 전용, 이 기기에만 저장) ─── */
+function devNowSet(){ if(!IS_BETA) return null; const v = lsGet('dev:now'); return v && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ? v : null; }
+function devNow(){ const v = devNowSet(); return v ? Date.parse(v + ':00+09:00') : Date.now(); }
+const devDateOn = () => !!devNowSet();
+function devPct(){ if(!IS_BETA) return null; const v = lsGet('dev:pct'); return v === null || v === '' || isNaN(Number(v)) ? null : Math.max(0, Math.min(100, Number(v))); }
+const appToday = (t=devNow()) => new Date(t + 6*HOUR).toISOString().slice(0,10);
 const kstDate = ts => new Date(new Date(ts).getTime() + 9*HOUR).toISOString().slice(0,10);
 const addDays = (ds,n) => { const d = new Date(ds+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
 const daysBetween = (a,b) => Math.round((Date.parse(b+'T00:00:00Z') - Date.parse(a+'T00:00:00Z'))/DAY);
@@ -737,6 +745,8 @@ function applyFontScale(){ document.documentElement.style.setProperty('--ui-zoom
 const isSampleAccount = () => (S.session?.user?.email || '').toLowerCase() === 'sam@ple';
 const curGroup = () => S.groups.find(g => g.id === S.groupId) || null;
 const isSuper = () => !!S.profile?.is_super_admin;
+const isTestAccount = () => ['test1@test','test2@test'].includes((S.session?.user?.email || '').toLowerCase());
+const showDevTools = () => IS_BETA && (isSuper() || isTestAccount() || IS_DEMO);
 const canModerate = (g = curGroup()) => isSuper() || g?.my_role === 'admin';
 
 /* ─── 서버 (Supabase) ─── */
@@ -808,6 +818,7 @@ function supabaseApi(){
     addAchievement: o => sb.from('plan_achievements').upsert({...o, user_id:uid()}, {onConflict:'user_id,plan_start,plan_end,plan_times,books_key', ignoreDuplicates:true}).then(chk),
     deleteAchievement: id => sb.from('plan_achievements').delete().eq('id', id).then(chk),
     loadGoalHistory: () => sb.from('daily_goal_history').select('set_on,goal').order('set_on').then(chk),
+    devResetResolution: y => rpc('dev_reset_my_resolution', {p_year:y}),
     loadResolution: y => sb.from('plan_resolutions').select('year,note,created_at').eq('user_id',uid()).eq('year',y).maybeSingle().then(chk),
     saveResolution: (y, note) => sb.from('plan_resolutions').insert({user_id:uid(), year:y, note}).then(chk),
     setDailyGoal: goal => sb.from('daily_goal_history').upsert({user_id:uid(), set_on:appToday(), goal}, {onConflict:'user_id,set_on'}).then(chk),
@@ -956,6 +967,7 @@ function demoApi(){
     async addAchievement(o){ db.achievements = db.achievements || []; if(!db.achievements.some(a => a.plan_start===o.plan_start && a.plan_end===o.plan_end && a.plan_times===o.plan_times && a.books_key===o.books_key)) db.achievements.push({id:Date.now(), ...o}); save(); },
     async deleteAchievement(id){ db.achievements = (db.achievements||[]).filter(a => a.id !== id); save(); },
     async loadGoalHistory(){ return (db.goalHist||[]).slice().sort((a,b) => a.set_on < b.set_on ? -1 : 1); },
+    async devResetResolution(y){ if(db.resolutions) delete db.resolutions[y]; save(); },
     async loadResolution(y){ return (db.resolutions||{})[y] || null; },
     async saveResolution(y, note){ db.resolutions = db.resolutions || {}; if(db.resolutions[y]) throw {message:'duplicate key'}; db.resolutions[y] = {year:y, note, created_at:new Date().toISOString()}; save(); },
     async setDailyGoal(goal){ db.goalHist = (db.goalHist||[]).filter(h => h.set_on !== appToday()); db.goalHist.push({set_on:appToday(), goal}); save(); },
@@ -1008,6 +1020,7 @@ function demoApi(){
 }
 
 const API = IS_DEMO ? demoApi() : supabaseApi();
+if(IS_BETA) for(const k of ['addReadings','deleteReadings','setDailyGoal','addAchievement','updateProfile','saveResolution']){ const f = API[k]; if(f) API[k] = (...a) => devDateOn() ? Promise.reject({message:'DEV_DATE'}) : f(...a); }
 
 /* ─── 아이콘 ─── */
 const ic = (d,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1061,7 +1074,9 @@ function heroHtml(tall, withBtn){
   </header>`;
 }
 
-const demoBar = () => {
+const devBar = () => { const v = devNowSet(); return v ? `<div class="demo pad"><span>개발자 도구 · 날짜를 ${v.replace('T',' ')}(으)로 바꿔 둔 상태예요</span><span class="foot-actions"><button data-act="devDate" data-v="">원래대로</button></span></div>` : ''; };
+const demoBar = () => devBar() + demoBar0();
+const demoBar0 = () => {
   if(!IS_DEMO) return '';
   if(!S.session) return `<div class="demo pad"><span>체험 모드 · 회원가입 코드 예시: GRACE7, DAWN24</span></div>`;
   return `<div class="demo pad"><span>체험 모드 · 이 브라우저에만 저장</span><span class="foot-actions">${S.profile ? `<button data-act="demoRole">${isSuper() ? '서버 관리자로 보기' : '총 관리자로 보기'}</button>` : ''}<button data-act="demoReset">처음 상태로</button></span></div>`;
@@ -1513,7 +1528,7 @@ function calHtml(target, value, min, max){
 const menuRow = (act, label, val, extra='') => `<button class="menu-row" data-act="${act}" ${extra}><span>${label}</span><span class="val">${val}${I.right(18)}</span></button>`;
 function subHead(title, back='설정', backAct='back'){ return `<div class="pad subhead"><button class="back" data-act="${backAct}">${I.left(20)}${back}</button><h1>${title}</h1></div>`; }
 function meHtml(){
-  if(S.page) return demoBar() + ({nick:pageNick, servers:pageServers, plan:pagePlan, privacy:pagePrivacy, theme:pageTheme, admin:pageAdmin, adminGroup:pageAdminGroup, inquiry:pageInquiry, share:pageShare, news:pageNews, newsEdit:pageNewsEdit, notify:pageNotify, inbox:pageInbox, account:pageAccount, install:pageInstall}[S.page])();
+  if(S.page) return demoBar() + ({nick:pageNick, dev:pageDev, servers:pageServers, plan:pagePlan, privacy:pagePrivacy, theme:pageTheme, admin:pageAdmin, adminGroup:pageAdminGroup, inquiry:pageInquiry, share:pageShare, news:pageNews, newsEdit:pageNewsEdit, notify:pageNotify, inbox:pageInbox, account:pageAccount, install:pageInstall}[S.page])();
   const p = S.profile, g = curGroup(), pr = computeProgress(p, S.readings);
   const serverSection = (isSuper() && S.groups.length > 1)
     ? `<div class="menu">${menuRow('page','내 서버',`${esc(g?.name || '없음')} 외 ${S.groups.length-1}곳`,'data-v="servers"')}</div>` : '';
@@ -1532,11 +1547,55 @@ function meHtml(){
     <section class="group"><h2>함께하기</h2><div class="menu">${menuRow('page','앱 공유하기', 'QR · 링크', 'data-v="share"')}</div></section>
     <section class="group"><h2>도움</h2><div class="menu">${menuRow('page','홈 화면에 추가하기', isStandalone() ? '사용 중' : '', 'data-v="install"')}${menuRow('page','업데이트 소식', newsUnseen() ? '<span class="pill warn">NEW</span>' : 'v' + esc(newsLatest()?.ver || ''), 'data-v="news"')}${menuRow('page','문의하기', '', 'data-v="inquiry"')}</div></section>
     ${adminSection || isSuper() ? `<section class="group"><h2>관리</h2><div class="menu">${adminSection}${isSuper() ? menuRow('page',`${I.mail(16)} 받은 문의`, unseen ? `<span class="pill warn">새 문의 ${unseen}</span>` : `${S.inbox.filter(q => !q.hidden).length}건`, 'data-v="inbox"') : ''}</div></section>` : ''}
+    ${showDevTools() ? `<section class="group"><h2>테스트 앱 전용</h2><div class="menu">${menuRow('page','개발자 도구', devDateOn() ? '날짜 바꿈' : '', 'data-v="dev"')}</div></section>` : ''}
     <button class="btn btn-ghost btn-block" data-act="signOut">로그아웃</button>
     <p class="hint" style="text-align:center;margin:0">버전 ${APP_VERSION}${IS_BETA ? ' · 테스트 앱' : ''}</p>
   </div>`;
 }
 const fmtDT = ts => { const d = kstDate(ts); const t = new Date(new Date(ts).getTime() + 9*HOUR).toISOString().slice(11,16); return `${md(d)} ${t}`; };
+function pageDev(){
+  if(!showDevTools()) return subHead('개발자 도구') + `<div class="settings pad"><p class="hint">테스트 앱에서만 쓸 수 있어요.</p></div>`;
+  const p = S.profile, today = appToday(), real = appToday(Date.now()), nv = devNowSet(), dp = devPct();
+  const pr = computeProgress(p, S.readings || []), ny = newYearGoalCheck();
+  const sample = {year:Number(today.slice(0,4)), note:'(예시)', created_at:null}, rc = resolutionCheck(S.resolution || sample);
+  const keys = [];
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith(LS_PREFIX) && !/demo|auth|token|session|sb-/i.test(k)) keys.push([k.slice(LS_PREFIX.length), String(localStorage.getItem(k) ?? '').slice(0, 40)]); } }catch(e){}
+  keys.sort((a,b) => a[0] < b[0] ? -1 : 1);
+  const quick = [['2027-01-01T00:30','1/1 0:30'],['2027-01-01T09:00','1/1 오전 9시'],['2027-01-03T23:00','1/3 밤 11시'],['2027-01-04T02:59','1/4 2:59'],['2027-01-04T03:00','1/4 3:00'],['2027-12-01T09:00','12/1']];
+  const kv = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const role = [isSuper() ? '총 관리자' : '', isTestAccount() ? '시험용 계정' : '', IS_DEMO ? '체험 모드' : ''].filter(Boolean).join(' · ') || '멤버';
+  return subHead('개발자 도구') + `<div class="settings pad">
+    <p class="hint" style="margin:0">테스트 앱에만 보여요. 내 계정과 이 기기의 기록만 바꿔요.</p>
+    <section class="panel"><h2>날짜 바꾸기</h2>
+      <span class="hint">앱이 보는 지금: <b class="num">${nv ? esc(nv.replace('T',' ')) + ' (바꾼 날짜)' : '실제 시간'}</b> · 앱 하루 <b class="num">${ymd(today)}</b> (새벽 3시에 바뀌어요)</span>
+      <div class="chips" style="flex-wrap:wrap;padding:0">${quick.map(([v,l]) => `<button type="button" class="chip ${nv===v?'on':''}" data-act="devDate" data-v="${v}" aria-pressed="${nv===v}">${l}</button>`).join('')}</div>
+      <div class="inline"><input id="dev-now" type="datetime-local" value="${esc(nv || '')}" aria-label="바꿀 날짜와 시간"><button class="btn btn-accent" data-act="devDateApply">적용</button></div>
+      ${nv ? `<button class="btn btn-ghost btn-block" data-act="devDate" data-v="">원래 날짜로</button>` : ''}
+      <span class="hint">날짜를 바꿔 둔 동안엔 읽기 체크, 통독 목표, 하루 목표, 한 줄을 저장하지 않아요.</span></section>
+    <section class="panel"><h2>진행률 조정</h2>
+      <span class="hint">50% 카드 조건에만 쓰는 값이에요. 실제 읽기 기록과 화면의 진행률은 그대로예요. 실제 진행률 <b class="num">${floor1(pr.pct || 0)}%</b></span>
+      <div class="chips" style="flex-wrap:wrap;padding:0">${[null,49,50,51,100].map(v => `<button type="button" class="chip ${dp===v?'on':''}" data-act="devPct" data-v="${v===null?'':v}" aria-pressed="${dp===v}">${v===null ? '실제 값' : v+'%'}</button>`).join('')}</div></section>
+    <section class="panel"><h2>창 띄우기</h2>
+      <span class="hint">신년 창: <b>${ny.ok ? '뜸' : '안 뜸'}</b> · ${esc(ny.why)}<br>한 줄 카드: <b>${rc.kind ? (rc.kind === 'end' ? '12월 카드가 뜸' : '50% 카드가 뜸') : '안 뜸'}</b>${rc.why ? ' · ' + esc(rc.why) : ''}${S.resolution ? '' : ' (적은 한 줄이 없어서 예시로 따져 봤어요)'}</span>
+      <button class="btn btn-strong btn-block" data-act="devCheck">지금 조건대로 띄우기</button>
+      <div class="btn-row"><button class="btn btn-ghost btn-block" data-act="devForceNy">신년 창</button><button class="btn btn-ghost btn-block" data-act="devResCard" data-v="half">50% 카드</button><button class="btn btn-ghost btn-block" data-act="devResCard" data-v="end">12월 카드</button></div>
+      <button class="btn btn-ghost btn-block" data-act="devNews">업데이트 소식 열기</button></section>
+    <section class="panel"><h2>기록 초기화</h2>
+      <button class="btn btn-ghost btn-block" data-act="devClearLocal">신년 창·카드·다시 안 보기 기록 지우기</button>
+      <button class="btn btn-ghost btn-block" data-act="devResReset">내가 적은 한 줄 지우기</button>
+      <span class="hint">위 버튼은 이 기기 기록만, 아래 버튼은 내 계정의 한 줄만 지워요. 통독 목표는 설정 → 통독 목표에서 고칠 수 있어요.</span></section>
+    <section class="panel"><h2>상태</h2><dl class="dev-kv" style="margin:0">
+      ${kv('버전', esc(APP_VERSION) + (IS_BETA ? ' · 테스트 앱' : ''))}
+      ${kv('계정', esc(S.session?.user?.email || '') + ' · ' + role)}
+      ${kv('서버', esc(curGroup()?.name || '없음'))}
+      ${kv('실제 앱 하루', ymd(real))}
+      ${kv('앱이 보는 하루', ymd(today) + (nv ? ' (바꿈)' : ''))}
+      ${kv('통독 목표', `${ymd(p.plan_start)} – ${ymd(p.plan_end)} · ${esc(booksLabel(pr.bookSet))} ${Number(p.plan_times) || 1}회`)}
+      ${kv('진행률', floor1(pr.pct || 0) + '%' + (dp !== null ? ` (카드 조건엔 ${dp}%)` : ''))}
+      ${kv('나에게 쓴 한 줄', S.resolution ? `${S.resolution.year}년에 적음 (내용은 카드에서만 보여요)` : '없음')}
+      ${kv('기기 저장 값', keys.length ? keys.map(([k,v]) => `${esc(k)} = ${esc(v)}`).join('<br>') : '없음')}
+    </dl></section></div>`;
+}
 function pageInquiry(){
   if(S.draft.inq === undefined) S.draft.inq = '';
   return subHead('문의하기') + `<div class="settings pad">
@@ -1973,19 +2032,24 @@ function sheetHtml(){
 /* ─── 새해 통독 목표 창: 1월 1~3일(하루는 새벽 3시에 바뀌어요), 올해 목표를 아직 안 정한 사람에게만 ─── */
 const NY_GOAL_YEAR = 2027;
 /* 테스트 앱에서는 1월 1일 전에도 미리 볼 수 있어요 (목표가 있어도 뜨고, 저장은 안 돼요) */
-const nyGoalPreview = () => IS_BETA && appToday() < `${NY_GOAL_YEAR}-01-01`;
-const nyGoalOffKey = () => `nyGoalOff:${S.profile?.id}${nyGoalPreview() ? ':preview2' : ''}`;
-function newYearGoalDue(){
+const nyGoalPreview = () => IS_BETA && !devDateOn() && appToday() < `${NY_GOAL_YEAR}-01-01`;
+const nySaveBlocked = () => IS_BETA && (devDateOn() || appToday() < `${NY_GOAL_YEAR}-01-01`);
+const nyBlockedMsg = () => devDateOn() ? '날짜를 바꿔 둔 동안엔 저장하지 않아요' : '미리보기라 저장은 1월 1일부터 돼요';
+const nyGoalOffKey = () => `nyGoalOff:${S.profile?.id}${nyGoalPreview() ? ':preview2' : devDateOn() ? ':dev' : ''}`;
+function newYearGoalCheck(){
   const y = NY_GOAL_YEAR, today = appToday(), p = S.profile;
-  if(!p || isSampleAccount() || S.nyGoalShown) return false;
-  if(nyGoalPreview()) return lsGet(nyGoalOffKey()) !== String(y);
-  if(today < `${y}-01-01` || today > `${y}-01-03`) return false;
-  if(String(p.plan_end || '') >= `${y}-01-01`) return false;
-  return lsGet(nyGoalOffKey()) !== String(y);
+  if(!p) return {why:'프로필을 아직 못 불러왔어요'};
+  if(isSampleAccount()) return {why:'미리보기 계정이에요'};
+  if(nyGoalPreview()) return lsGet(nyGoalOffKey()) === String(y) ? {why:'미리보기에서 시작하기나 다시 안 보기를 눌렀어요'} : {ok:true, why:'테스트 앱 미리보기라 날짜·목표와 상관없이 떠요'};
+  if(today < `${y}-01-01` || today > `${y}-01-03`) return {why:`앱 하루(${ymd(today)})가 1월 1~3일이 아니에요`};
+  if(String(p.plan_end || '') >= `${y}-01-01`) return {why:`통독 목표가 ${ymd(p.plan_end)}까지라 이미 정한 걸로 봐요`};
+  if(lsGet(nyGoalOffKey()) === String(y)) return {why:'다시 안 보기를 눌렀어요'};
+  return {ok:true, why:'조건이 맞아서 떠요'};
 }
+function newYearGoalDue(){ return !S.nyGoalShown && !!newYearGoalCheck().ok; }
 function nyStart(n){
   const y = NY_GOAL_YEAR;
-  if(nyGoalPreview()){ lsSet(nyGoalOffKey(), String(y)); S.sheet = null; S.draft.ny = null; render(); toast('미리보기라 저장은 1월 1일부터 돼요'); return; }
+  if(nySaveBlocked()){ lsSet(nyGoalOffKey(), String(y)); S.sheet = null; S.draft.ny = null; render(); toast(nyBlockedMsg()); return; }
   S.draft.plan = {start:`${y}-01-01`, end:`${y}-12-31`, scope:n.scope, times:n.times, books:[], daily: Number(S.profile.plan_daily) || 0};
   S.sheet = null; S.draft.ny = null; ACT.savePlan();
 }
@@ -2001,16 +2065,18 @@ function openNewYearGoal(){
 }
 /* ─── 나에게 쓰는 한 줄: 본인만 봐요. 진행률 50%를 넘긴 뒤, 그리고 12월에 앱을 열면 한 번씩 다시 보여줘요 ─── */
 const NOTE_MAX = 60;
-function resolutionDue(){
-  const r = S.resolution, p = S.profile;
-  if(!r || !r.note || !p) return null;
+function resolutionCheck(r){
+  const p = S.profile;
+  if(!r || !r.note || !p) return {why:'아직 적은 한 줄이 없어요'};
   const y = String(r.year), today = appToday(), base = `resShown:${p.id}:${y}`;
-  if(today.slice(0,4) !== y) return null;
-  if(today >= `${y}-12-01`) return lsGet(base + ':end') === '1' ? null : 'end';
-  if(String(p.plan_start).slice(0,4) !== y || lsGet(base + ':half') === '1') return null;
-  const pr = computeProgress(p, S.readings || []);
-  return pr.total && pr.pct >= 50 ? 'half' : null;
+  if(today.slice(0,4) !== y) return {why:`앱 하루(${ymd(today)})가 ${y}년이 아니에요`};
+  if(today >= `${y}-12-01`) return lsGet(base + ':end') === '1' ? {why:'12월 카드를 이 기기에서 이미 보여 줬어요'} : {kind:'end'};
+  if(String(p.plan_start).slice(0,4) !== y) return {why:`통독 목표가 ${y}년에 시작한 목표가 아니에요`};
+  if(lsGet(base + ':half') === '1') return {why:'50% 카드를 이 기기에서 이미 보여 줬어요'};
+  const dp = devPct(), pr = computeProgress(p, S.readings || []), pct = dp ?? (pr.total ? pr.pct : 0);
+  return pct >= 50 ? {kind:'half'} : {why:`진행률이 ${floor1(pct)}%라 아직 50%가 안 됐어요`};
 }
+function resolutionDue(){ return resolutionCheck(S.resolution).kind || null; }
 function openResolution(kind){
   const r = S.resolution, base = `resShown:${S.profile.id}:${r.year}`;
   lsSet(base + ':half', '1'); if(kind === 'end') lsSet(base + ':end', '1');
@@ -2075,6 +2141,7 @@ function toast(text){ const t = document.getElementById('toast'); t.textContent 
 
 function errMsg(e){
   const m = (e && (e.message || e.error_description)) || '';
+  if(m.includes('DEV_DATE')) return '날짜를 바꿔 둔 동안엔 기록을 저장하지 않아요. 개발자 도구에서 원래 날짜로 돌려 주세요.';
   if(e && e.code === '23505') return '이미 다른 분이 쓰고 있는 별명이에요. 다른 별명을 정해주세요.';
   if(m.includes('TOO_SOON')) return '같은 기도제목은 1시간에 한 번 체크할 수 있어요.';
   if(m.includes('PRAYER_CLOSED')) return '기도 기간이 끝난 기도제목이에요.';
@@ -2269,10 +2336,34 @@ const ACT = {
   nyMore(){ const n = S.draft.ny || {scope:'ALL', times:1};
     if(String(n.note || '').trim() && !S.resolution){ S.sheet = {type:'nyConfirm', mode:'more'}; render(); return; }
     nyDetail(n); },
+  devDate(d){ if(!showDevTools()) return; if(d.v) lsSet('dev:now', d.v); else { try{ localStorage.removeItem(LS_PREFIX + 'dev:now'); }catch(e){} }
+    S.nyGoalShown = false; S.sheet = null; guard(async () => { await loadRecords(); toast(d.v ? `앱 날짜를 ${d.v.replace('T',' ')}(으)로 바꿨어요` : '원래 날짜로 돌렸어요'); }); },
+  devDateApply(){ const v = (document.getElementById('dev-now')?.value || '').slice(0, 16); if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)){ toast('날짜와 시간을 골라 주세요'); return; } ACT.devDate({v}); },
+  devPct(d){ if(!showDevTools()) return; lsSet('dev:pct', d.v); render(); toast(d.v === '' ? '실제 진행률로 따져요' : `카드 조건을 ${d.v}%로 따져요`); },
+  devCheck(){ if(!showDevTools()) return; S.nyGoalShown = false;
+    if(newYearGoalCheck().ok){ openNewYearGoal(); render(); return; }
+    const r = S.resolution || {year:Number(appToday().slice(0,4)), note:'(예시) 아직 적은 한 줄이 없어서 예시로 보여 드려요', created_at:null}, c = resolutionCheck(r);
+    if(c.kind){ const base = `resShown:${S.profile.id}:${r.year}`; lsSet(base + ':half', '1'); if(c.kind === 'end') lsSet(base + ':end', '1');
+      S.sheet = {type:'resolution', kind:c.kind, year:r.year, note:r.note, on: r.created_at ? kstDate(r.created_at) : null}; render(); return; }
+    toast('지금 조건으로는 뜰 창이 없어요'); },
+  devForceNy(){ if(!showDevTools()) return; openNewYearGoal(); render(); },
+  devNews(){ S.page = 'news'; render(); window.scrollTo(0,0); },
+  devClearLocal(){ if(!showDevTools()) return; const id = S.profile.id, del = [];
+    try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith(LS_PREFIX) && (k.includes(`nyGoalOff:${id}`) || k.includes(`resShown:${id}:`))) del.push(k); } del.forEach(k => localStorage.removeItem(k)); }catch(e){}
+    S.nyGoalShown = false; render(); toast(`이 기기 기록 ${del.length}개를 지웠어요`); },
+  devNyReset(){ if(!showDevTools()) return; const id = S.profile.id; ['', ':preview', ':preview2'].forEach(x => { try{ localStorage.removeItem(LS_PREFIX + `nyGoalOff:${id}${x}`); }catch(e){} });
+    S.nyGoalShown = false; openNewYearGoal(); render(); },
+  devResCard(d){ if(!showDevTools()) return; const r = S.resolution;
+    S.sheet = {type:'resolution', kind:d.v, year: r?.year || NY_GOAL_YEAR, note: r?.note || '(예시) 아직 적은 한 줄이 없어서 예시로 보여 드려요', on: r?.created_at ? kstDate(r.created_at) : null}; render(); },
+  devResReset(){ if(!showDevTools()) return;
+    const clearShown = () => { const id = S.profile.id; for(const y of [NY_GOAL_YEAR, Number(appToday().slice(0,4))]) for(const k of ['half','end']){ try{ localStorage.removeItem(LS_PREFIX + `resShown:${id}:${y}:${k}`); }catch(e){} } };
+    if(!S.resolution){ clearShown(); toast('지울 한 줄이 없어요. 이 기기의 카드 표시 기록만 지웠어요'); return; }
+    askConfirm('내가 적은 한 줄을 지울까요?', '테스트용 도구예요. 지우면 신년 목표 창에서 다시 적을 수 있어요.', '지우기', async () => {
+      await API.devResetResolution(Number(S.resolution.year)); S.resolution = null; clearShown(); toast('한 줄을 지웠어요'); }); },
   nyBack(){ S.sheet = {type:'newYearGoal'}; render(); },
   nyConfirmYes(){ const n = S.draft.ny, mode = S.sheet?.mode; if(!n) return;
     const note = String(n.note || '').trim().slice(0, NOTE_MAX);
-    if(nyGoalPreview()){ lsSet(nyGoalOffKey(), String(NY_GOAL_YEAR)); toast('미리보기라 저장은 1월 1일부터 돼요');
+    if(nySaveBlocked()){ lsSet(nyGoalOffKey(), String(NY_GOAL_YEAR)); toast(nyBlockedMsg());
       S.draft.ny = null; S.sheet = {type:'resolution', preview:true, kind:'half', year:NY_GOAL_YEAR, note, on:`${NY_GOAL_YEAR}-01-01`}; render(); return; }
     if(S.busy) return; S.busy = true; render();
     (async () => {
